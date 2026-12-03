@@ -5,7 +5,7 @@ description: Set up or resume the training/live sales desk, repair missing setup
 
 # desk-setup
 
-Rules version: 2026-11-21. A mismatch with desk stops writes.
+Rules version: 2026-12-02. A mismatch with desk stops writes.
 
 Follow desk first, especially the pinned-sheet boundary. Pinned access permits only that sheet/calendar and Settings drive_folder for original-source retention. Never search Drive or access other files/folders/calendars. The pinned calendar wins; discrepancies are owner-only data repairs. Inaccessibility uses desk's exact stop message. Setup/training title searches are allowed only without a pinned link.
 

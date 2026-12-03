@@ -1,6 +1,6 @@
 # Sales desk morning run
 
-Rules version: 2026-11-21
+Rules version: 2026-12-02
 
 For live setup, use the bundled `morning-run-live.md` beside this file with the verified pinned live sheet (canonical repo copy: `routines/morning-run-live.md`). Its live header controls page publication, delivery and dry runs.
 
@@ -134,7 +134,7 @@ Open Review items: <n sales questions, excluding data repairs>
 
 ### Refresh the saved dashboard
 
-After this run's full-tab reads complete, reuse them to build `snapshot.json` with desk-tasks `scripts/snapshot.cjs` (input `raw`, this `run_id`, actual offset ISO `as_of` after reads, verified `mode`, and the required live target/source receipts when mode is live). Read all required tabs as defined there; never publish partial reads or unpruned exports. When Settings `dashboard_link` is set, update only `snapshot.json` on that same private artifact and URL, leaving `index.html` untouched. Read back exact `run_id` and `as_of`; otherwise report “Published but unverified” only to the owner as data repair and reconcile before retrying. Never recreate or duplicate the page. Blank link means owner setup needed, never create one unattended. Dry runs and previews only build and verify locally, with no publication, Settings writes or messages. Keep live intermediate files outside the repo. A saved scheduled prompt needs its own owner update.
+After this run's full-tab reads complete, reuse them to build `snapshot.json` with desk-tasks `scripts/snapshot.cjs` (input `raw`, this `run_id`, actual offset ISO `as_of` after reads, verified `mode`, and the required live target/source receipts when mode is live). Read all required tabs as defined there; never publish partial reads or unpruned exports. When Settings `dashboard_link` is set, update only `snapshot.json` on that same private artifact and URL, published whole in one call, never as text edits, leaving `index.html` untouched. Read back exact `run_id` and `as_of`; otherwise report “Published but unverified” only to the owner as data repair and reconcile before retrying. Never recreate or duplicate the page. Blank link means owner setup needed, never create one unattended. Dry runs and previews only build and verify locally, with no publication, Settings writes or messages. Keep live intermediate files outside the repo. A saved scheduled prompt needs its own owner update.
 
 Live override (Andie, Nov 21): run the normal inbox/Intake collection and logging, task and Calendar checks, Meta Campaign refresh, Review/data repairs, and report/dashboard refresh under existing rules. Gmail reads remain allowed for configured collection/reconciliation. No Gmail write tools are enabled: no sending, replying, forwarding, drafts, labels or trash. Internal new-lead, follow-up-alert and summary-email content goes to the owner run log and existing dashboard/Today chat surfaces; never invent tasks or delivery receipts for disabled messages. The live header wins over every delivery section above.
 

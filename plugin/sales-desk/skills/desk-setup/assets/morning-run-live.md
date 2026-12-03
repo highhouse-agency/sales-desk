@@ -1,6 +1,6 @@
 # Sales desk live morning run
 
-Rules version: 2026-11-21
+Rules version: 2026-12-02
 
 Use the current repo clone, or the installed plugin when no clone is available. Read the eight desk skills and the bundled desk-setup assets/routine-prompt.md (in the clone, plugin/sales-desk/skills/desk-setup/assets/routine-prompt.md). This live header wins over that body. Never substitute another desk or destination. Resolve each skill's scripts against its own directory. A rules mismatch stops all writes.
 
@@ -16,7 +16,7 @@ Gmail READ tools are allowed for configured inbox collection and narrow delivery
 
 ## Saved pages
 
-Reuse this run's fresh sheet reads for both pages. With dashboard_link set, build the privacy-pruned snapshot and update only snapshot.json at that same private artifact URL. Leave index.html unchanged unless the owner separately requested an asset update using the live compiler. With report_artifact set, rebuild all five standing pages together and update index.html, demand-and-ads.html, partner-network.html, unit-interest.html, owner-brief.html, status.json and source.json at that same URL; preserve unrelated buyer/custom files. Morning always refreshes regardless of recent chat runs.
+Reuse this run's fresh sheet reads for both pages. With dashboard_link set, build the privacy-pruned snapshot and update only snapshot.json at that same private artifact URL, published whole in one call, never as text edits. Leave index.html unchanged unless the owner separately requested an asset update using the live compiler. With report_artifact set, rebuild all five standing pages together and update index.html, demand-and-ads.html, partner-network.html, unit-interest.html, owner-brief.html, status.json and source.json at that same URL; preserve unrelated buyer/custom files. Morning always refreshes regardless of recent chat runs.
 
 Read back snapshot.json, status.json and source.json from their respective saved pages. Require exact run_id/as_of and all required files, with source.json mode live and sheet_id matching this run’s verified live target, before claiming verified publication. Failed or uncertain publication stays “Published but unverified” only to the owner as data repair. Keep the saved URLs, reconcile before retrying, never create replacements. Missing legacy metadata stops refresh and directs the owner to desk-tasks or desk-report “Upgrade a saved page”; never bootstrap unattended. A blank link means owner setup needed; skip that publication and never create a page unattended.
 

@@ -5,9 +5,9 @@ description: Check sales desk connections when asked to check the desk or at the
 
 # desk-health
 
-Rules version: 2026-11-21. If desk differs, say so.
+Rules version: 2026-12-02. If desk differs, say so.
 
-Follow desk first, including exact pinned-sheet/calendar restrictions and inaccessible-sheet stop message. Read only; never write, send email or change events/settings. Use operator's language.
+Follow desk first, including exact pinned-sheet/calendar restrictions and inaccessible-sheet stop message. Read only; never write, send email or change events/settings. Reply language follows desk's most-recent-message rule.
 
 Check only Sheet, Calendar, Drive, optional Gmail and optional Meta. Never enumerate/probe other plugins or count report publishing as a desk connection. Pinned projects check only Settings `drive_folder` for source retention, never other Drive files/folders or searches. Use the pinned calendar over Settings; send discrepancies to owner as data repair.
 

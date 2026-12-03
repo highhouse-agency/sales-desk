@@ -5,7 +5,7 @@ description: Turn sales desk input into confirmed saves. Use for voice notes, tr
 
 # desk-log
 
-Rules version: 2026-11-21. If `desk` shows a different version, say so and make no writes.
+Rules version: 2026-12-02. If `desk` shows a different version, say so and make no writes.
 
 Follow `desk` first for sheet discovery, Settings, Properties, Schema, operator authority and conversation caching. Propose, confirm, append history, update current facts, read back, then report. Never claim success before verification.
 
@@ -28,7 +28,7 @@ Use these fact lines in this exact order, with bold labels: **Contact**, **Heard
 
 All questions go in ONE numbered **Before I save:** list after facts. Never put questions in fact lines. Each question uses “Buyer: question? Option / Option / Other”, best supported first, Other last. Include proposed owner/host/date questions even when shown in facts. Do not add per-question “If skipped” tails. Before the save prompt, say once: “Anything you skip becomes a task for you, due today.” This applies to unknown facts without a visible proposal: Save accepts all displayed proposals and effects. End exactly **Save, change or cancel?** An answer rebuilds the preview and still waits for Save; missing nonblocking facts never prevent Save.
 
-Translate the complete preview for Spanish input: **Nuevo comprador: Daniel y Marisol Reyes** · <real ID>, **Contacto**, **Cómo conocieron OCN**, **Primer contacto**, **Perfil**, **Les interesa**, **Presupuesto**, **Opciones (sugerencia)**, **Próximo paso**, **Responsable**, **Antes de guardar**, ending **¿Guardar, cambiar o cancelar?** Missing contact is “aún no proporcionado”. The single follow-up line is exactly “Lo que no respondas queda como tarea tuya para hoy.” IDs and stored canonical values stay unchanged.
+When desk's language rule calls for Spanish, translate the complete preview: **Nuevo comprador: Daniel y Marisol Reyes** · <real ID>, **Contacto**, **Cómo conocieron OCN**, **Primer contacto**, **Perfil**, **Les interesa**, **Presupuesto**, **Opciones (sugerencia)**, **Próximo paso**, **Responsable**, **Antes de guardar**, ending **¿Guardar, cambiar o cancelar?** Missing contact is “aún no proporcionado”. The single follow-up line is exactly “Lo que no respondas queda como tarea tuya para hoy.” IDs and stored canonical values stay unchanged.
 
 Invented example, with confirmed date, next sequence from People and current Units price:
 
@@ -60,7 +60,7 @@ Reuse known answers. Missing acquisition source, first channel, intended use, cu
 
 Use sales language throughout previews, questions, tasks and confirmations: buyer name and missing fact, never row/column/Schema/code/ID terminology. Exact question **How did they hear about OCN?** offers **Meta ad / Website / Referral partner / Walk-in / Friend or family / Other**. Name the buyer in its numbered context. Skipping creates “Ask <buyer> how they heard about OCN”. First channel asks how <buyer> first contacted us: WhatsApp / Email / Phone / In person / Form / Instagram / Other. Intended use asks “How are they planning to use the property?” with Vacation home / Rental or investment / Both / Other; skip task “Ask <buyer> how they plan to use the property”. Store `vacation home`, `rental or investment`, `both`, `other` in People `intended_use`. Never infer from budget, type or notes or migrate old values.
 
-Missing contact asks “What's their phone or email?” in a numbered item naming the buyer; skipped task is exactly “Get <buyer>'s phone or email”. Loss/on-hold asks why <buyer> decided not to buy or paused: Price / Timing / Financing / Location / Another property / Unresponsive / Other. Store `price`, `timing`, `financing`, `location`, `chose another property`, `unresponsive`, `other` in that outcome's Interactions `lost_reason`; never reuse an earlier outcome's reason. Budget flag suggests Price first without selecting it. Skipping leaves `lost_reason` blank, workflow reason “Reason not provided”, and task “Ask <buyer> why they decided not to buy” (or paused). Existing strategy/review-date requirements still apply. Translate questions/tasks into Spanish.
+Missing contact asks “What's their phone or email?” in a numbered item naming the buyer; skipped task is exactly “Get <buyer>'s phone or email”. Loss/on-hold asks why <buyer> decided not to buy or paused: Price / Timing / Financing / Location / Another property / Unresponsive / Other. Store `price`, `timing`, `financing`, `location`, `chose another property`, `unresponsive`, `other` in that outcome's Interactions `lost_reason`; never reuse an earlier outcome's reason. Budget flag suggests Price first without selecting it. Skipping leaves `lost_reason` blank, workflow reason “Reason not provided”, and task “Ask <buyer> why they decided not to buy” (or paused). Existing strategy/review-date requirements still apply. Translate questions/tasks into Spanish when desk's language rule calls for Spanish.
 
 ## Matching and first contact
 

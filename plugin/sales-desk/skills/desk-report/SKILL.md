@@ -5,7 +5,7 @@ description: Build, refresh and publish standing sales reports, buyer briefs or 
 
 # desk-report
 
-Rules version: 2026-11-21. A mismatch with desk stops publishing.
+Rules version: 2026-12-02. A mismatch with desk stops publishing.
 
 Follow desk's identity, Schema and exact pinned-resource boundary. Pinned Drive access is only Settings drive_folder for original-source retention; baselines/report files stay pending, with no fallback searches. `scripts/` is `${CLAUDE_SKILL_DIR}/scripts/`. scripts/README.md owns flags/components/metrics; report differences. build.js alone computes arithmetic.
 
@@ -55,7 +55,7 @@ Custom requests confirm title/audience/dates/property/components/filters and thr
 ## Publishing
 Private Claude artifacts only. One multi-file artifact contains index.html, demand-and-ads.html, partner-network.html, unit-interest.html, owner-brief.html, status.json and source.json at root; index.html is primary. Briefs use buyers/<person_id>.html and custom reports use custom/<report_id>.html inside it. Keep internal links. Morning refreshes all five regardless of weekly_report_day. Preserve existing standing, buyer and custom files unless rebuilt; briefs never replace standing pages.
 
-Read Settings `report_artifact`. A saved URL means read and update that same artifact at that same URL, never create a replacement. Read/update failure stops publication as owner-only data repair. With blank Settings, only authenticated `desk_owner` may provide an existing private artifact URL or first publish. Read/verify it opens the right report; without a provided URL, create privately and verify files/access. Preview its URL with Save / Change / Cancel before saving `report_artifact`. Change revises; Cancel writes no Settings. Re-read Settings; newly nonblank target stops for reconciliation, never overwrite; other changes need new preview/Save. Append missing keys via connector; preserve unrelated settings, read back URL, reconcile uncertain saves before retry. Resume unsaved artifacts; never duplicate. Morning never creates artifacts; blank means build nothing for publication, skip and report owner setup needed.
+Read Settings `report_artifact`. A saved URL means read and update that same artifact at that same URL, never create a replacement. Read/update failure stops publication as owner-only data repair. With blank Settings, only authenticated `desk_owner` may provide an existing private artifact URL or first publish. Read/verify it opens the right report; without a provided URL, create privately and verify files/access. Preview its URL with Save / Change / Cancel before saving `report_artifact`. Change revises; Cancel writes no Settings. Re-read Settings; newly nonblank target stops for reconciliation, never overwrite; other changes need new preview/Save. Append missing keys via connector; preserve unrelated settings, read back URL, reconcile uncertain saves before retry. Resume unsaved artifacts; never duplicate. Publish every rebuilt file whole, including `source.json` and `status.json`, in a single publish call; never as text edits, line patches or old/new text pairs, and never split across calls. Morning never creates artifacts; blank means build nothing for publication, skip and report owner setup needed.
 
 Say once: "Open Share and add the named people who should see this page, with edit access so it refreshes when they open it. Claude cannot share it for you." Select **Can edit** for each named person. Never use a public link. Unsupported tools leave publication pending; no alternate hosts/zip handoffs.
 

@@ -5,7 +5,7 @@ description: Clear the sales desk Review tab in conversation, one item at a time
 
 # desk-review
 
-Rules version: 2026-11-21. If the `desk` skill shows a different version, say so and make no writes.
+Rules version: 2026-12-02. If the `desk` skill shows a different version, say so and make no writes.
 
 Follow desk for access/identity/columns/Save/Undo; desk-log for matching, fields/events, add-only writes, keys and read-back. This skill owns Review resolution. Repair choices below are desk-owner-only.
 
@@ -15,7 +15,7 @@ Follow desk for access/identity/columns/Save/Undo; desk-log for matching, fields
 2. Separate data repairs before presenting sales questions. Misaligned data, missing receipts, broken formulas and duplicate rows belong in Review with `reason=data repair`, assigned to Settings `desk_owner`. Reuse an existing open repair. Report these only to the desk owner, never in operator Today, morning lists, dashboard questions or Tasks; never turn a repair into operator follow-up work. A genuine uncertain buyer identity remains an identity question.
 3. Show one sales question at a time: buyer or partner name, date/channel and concise evidence, what conflicts or is missing, and supported candidates. If the opening request answers it, skip clarification. Otherwise offer choices, including Leave open/Not sure where useful, and always Other last. Never imply a likely answer without evidence. Other adds explanation, not resolution.
 4. Every operator-facing question/task names the buyer (otherwise partner/villa) and missing/conflicting sales fact. Review questions explicitly must never use the words **row** or **column**, nor history rows, tabs, Schema, IDs, formulas, receipts or other system terms. Example: “Who sent Kate Mensah's Sept 30 email, Kate or Kofi?” Keep technical repair details in the desk owner's repair report.
-5. Preview answer, evidence, every change and resolution under desk's card/one-line rules. Bundle missing blocking identity/authority/transaction evidence. Use desk-log Before I save for numbered missing-fact/contact/proposal questions. Follow the operator's language, including Spanish. Save approves every displayed effect, including proposed owner/host/date and Tasks/Calendar; only skipped questions without proposals need follow-ups under desk-log.
+5. Preview answer, evidence, every change and resolution under desk's card/one-line rules. Bundle missing blocking identity/authority/transaction evidence. Use desk-log Before I save for numbered missing-fact/contact/proposal questions. Reply language follows desk's most-recent-message rule. Save approves every displayed effect, including proposed owner/host/date and Tasks/Calendar; only skipped questions without proposals need follow-ups under desk-log.
 6. After approval, append Interactions before current-record updates. New decisions use the confirmation channel (`chat note` here); corrections keep the original channel. Use `review:<review_id>:e1`, `:e2` in write order; original-source events use that source's next unused position. Read back every effect. Only then set `resolved_by`, offset `resolved_at`, `resolution_interaction_id`, and `status=resolved` last. Never delete Review.
 7. Confirm and continue until stopped. Unknown answers stay open. Failed writes/read-back leave it open; retry only missing effects after reconciling saved keys. Offline answers remain in chat, explicitly unsaved, for laptop continuation.
 
