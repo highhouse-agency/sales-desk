@@ -35,7 +35,7 @@ People,person_id,person_id,"Buyer ID, B followed by a number."
 People,name,name,"Full name, as supplied."
 People,email,email,"Email addresses, separated by semicolons. Never published."
 People,phone,phone,"Phone numbers with country code, separated by semicolons. Never published."
-People,first_channel,first_channel,"First contact channel: WhatsApp, email, phone, in person, form, Instagram. Source is separate; later note transport does not replace either."
+People,first_channel,First contacted us on,"First contact channel: WhatsApp, email, phone, in person, form, Instagram. Source is separate; later note transport does not replace either."
 People,first_touch_date,first_touch_date,"Date of first contact, YYYY-MM-DD."
 People,referring_partner_id,referring_partner_id,"The accepted referral partner, set only after the sales lead confirms it."
 People,notes,notes,For people. Claude never writes here.
@@ -52,7 +52,7 @@ People,preferred_channel,preferred_channel,"How the buyer prefers to be contacte
 People,marketing_permission,marketing_permission,yes or no: the buyer agreed to receive marketing. Empty means not asked.
 People,owner,owner,Who owns this buyer: one name from the task_owners setting. Claude confirms it with whoever logs and never writes a guess.
 People,lead_id,lead_id,"Stable public lead ID OCN-YYMMDD-###, from confirmed first contact in America/Mexico_City; sequence unique per local day. Never replace person_id."
-People,source,source,"Where the lead came from: Meta ad, website, ClickAdvisor, referral partner, walk-in, friend or family, other."
+People,source,Lead source,"Lead source, how they heard about OCN: Facebook ad, Instagram ad, OCN Instagram account, website, ClickAdvisor, referral partner, walk-in, friend or family, other. Legacy Meta ad stays unchanged until its platform is confirmed. Never a contact channel such as WhatsApp, Instagram DM, phone or email."
 People,ad,ad,Ad ID or Meta lead ID when known; copied literally.
 People,likelihood_override,likelihood_override,Confirmed likelihood percent 0 to 100; blank means use the calculated likelihood.
 People,override_reason,override_reason,"Reason for likelihood override, including who set it. The next confirmed logged event can move it again."

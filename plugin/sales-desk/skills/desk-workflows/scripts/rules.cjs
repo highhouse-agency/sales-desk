@@ -98,6 +98,7 @@ const DeskRules = (() => {
     }
     return issues;
   }
+  const isRecapReceipt=row=>row?.record_type==='decision'&&row.event==='note'&&row.summary==='Sales recap generated.'&&['person_id','partner_id','unit_id','stage','unit_status','next_step','next_step_due'].every(k=>!row[k]);
   const unitStatus = unit => String(unit?.status||'').trim().toLowerCase();
   const unitSoldToBuyer = unit => unitStatus(unit)==='sold' && typeof unit.holder_person_id==='string' && !!unit.holder_person_id.trim();
   function unitAreas(unit={}) {
@@ -113,11 +114,13 @@ const DeskRules = (() => {
     else if(m2==null&&ft2!=null){m2=Math.round(ft2/10.7639);}
     return {size_m2:m2,size_ft2:ft2};
   }
-  function inventoryReviewProposals(units=[],reviews=[],{reporter='Jorge'}={}) {
+  function inventoryReviewProposals(units=[],reviews=[],{reporter='Jorge',mode,settings={},interactions}={}) {
+    const inventory=typeof module!=='undefined'&&module.exports?require('../../desk-report/scripts/lib/current-inventory.cjs'):DeskInventory;
+    const snapshot=inventory.nonpersonalAvailability(units,settings,{mode,interactions});
     const seen=new Set(),out=[];
     for(const unit of units){
       const id=String(unit.unit_id||'').trim(),question=`Was ${id} sold to a buyer or held by an investor?`;
-      if(!id||seen.has(id)||unitStatus(unit)!=='sold'||unitSoldToBuyer(unit))continue;
+      if(!id||seen.has(id)||unitStatus(unit)!=='sold'||unitSoldToBuyer(unit)||snapshot.has(id))continue;
       seen.add(id);
       if(reviews.some(r=>String(r.status||'').trim().toLowerCase()==='open' && (r.reason==='status confirmation' && (r.unit_id===id || String(r.candidate_ids||'').split(/[;,]/).map(v=>v.trim()).includes(id)))))continue;
       out.push({unit_id:id,reason:'status confirmation',question,owner:reporter,status:'open'});
@@ -246,6 +249,6 @@ const DeskRules = (() => {
     if (s.opted_out) s.status='opted out';
     return s;
   }
-  return {stages, tracks, date, businessDate, buyer, overrideAttribution, likelihoodOverride, setOverride, advanceOverrides, interactionColumnIssues, unitStatus, unitSoldToBuyer, unitAreas, inventoryReviewProposals, safeLink, dashboardLink, villa, effective, workflows, booked, alert, enrollment, nurture};
+  return {stages, tracks, date, businessDate, buyer, overrideAttribution, likelihoodOverride, setOverride, advanceOverrides, interactionColumnIssues, isRecapReceipt, unitStatus, unitSoldToBuyer, unitAreas, inventoryReviewProposals, safeLink, dashboardLink, villa, effective, workflows, booked, alert, enrollment, nurture};
 })();
 if (typeof module !== 'undefined') module.exports = DeskRules;

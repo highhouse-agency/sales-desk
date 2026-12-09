@@ -9,6 +9,49 @@
 // reporting time zone. Results carry codes, never display copy; lib/format.js
 // turns results into display strings.
 
+// BEGIN CURRENT INVENTORY
+// One owner-managed scope. No inference, mutation, Sheet access or history deletion.
+const DeskInventory = (() => {
+ const KEY = 'current_inventory_unit_ids', SNAPSHOT_KEY='training_inventory_snapshot';
+ function parse(value) {
+  if(typeof value !== 'string' || !value.trim()) throw Error('Current inventory selection needs owner setup.');
+  const ids=value.split(';').map(id=>id.trim());
+  if(ids.some(id=>!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(id)) || new Set(ids).size!==ids.length) throw Error('Current inventory selection is invalid or duplicated.');
+  return ids;
+ }
+ function resolve(units=[],settings={}) {
+  const rows=Array.isArray(units)?units:[];
+  const configured=Object.hasOwn(settings,KEY);
+  const byId=new Map(),duplicates=new Set();
+  for(const row of rows){const id=String(row?.unit_id??'').trim();if(byId.has(id))duplicates.add(id);byId.set(id,row);}
+  if(!configured)return {configured:false,current:rows,legacy:[],byId};
+  const ids=parse(settings[KEY]);
+  if(rows.some(row=>typeof row?.unit_id!=='string'||!row.unit_id.trim())||duplicates.size||ids.some(id=>!byId.has(id)))throw Error('Current inventory selection has missing or ambiguous Units.');
+  const selected=new Set(ids);
+  return {configured:true,current:ids.map(id=>byId.get(id)),legacy:rows.filter(row=>!selected.has(row.unit_id.trim())),byId};
+ }
+ function snapshotReceipt(settings={}) {
+  try {
+   const raw=settings[SNAPSHOT_KEY];if(typeof raw!=='string')return null;
+   const v=JSON.parse(raw),scope=parse(settings[KEY]);
+   if(!v||Object.keys(v).length!==6||v.version!==1||v.kind!=='nonpersonal-availability'||v.approved!==true||typeof v.as_of!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v.as_of)||new Date(v.as_of+'T12:00:00Z').toISOString().slice(0,10)!==v.as_of||parse(v.selection).sort().join(';')!==scope.sort().join(';')||!Array.isArray(v.units)||!v.units.length)return null;
+   const selected=new Set(scope),seen=new Set();
+   for(const u of v.units){if(!u||Object.keys(u).length!==2||!selected.has(u.unit_id)||seen.has(u.unit_id)||!['available','sold'].includes(u.status))return null;seen.add(u.unit_id);}
+   return v;
+  }catch{return null;}
+ }
+ function nonpersonalAvailability(units,settings,{mode,interactions}={}) {
+  if(mode!=='training'||!Array.isArray(interactions))return new Set();
+  const receipt=snapshotReceipt(settings);if(!receipt)return new Set();
+  let scope;try{scope=resolve(units,settings);}catch{return new Set();}
+  const marked=new Map(receipt.units.map(u=>[u.unit_id,u.status]));
+  const changed=new Set(interactions.filter(r=>r.unit_id&&(r.unit_status||['hold_accepted','deposit_paid','promesa_signed','closed','hold_released'].includes(r.event))).map(r=>r.unit_id));
+  return new Set(scope.current.filter(u=>marked.get(u.unit_id)===u.status&&Object.hasOwn(u,'holder_person_id')&&Object.hasOwn(u,'deposit_date')&&!u.holder_person_id&&!u.deposit_date&&!changed.has(u.unit_id)).map(u=>u.unit_id));
+ }
+ return {KEY,SNAPSHOT_KEY,parse,resolve,snapshotReceipt,nonpersonalAvailability};
+})();
+// END CURRENT INVENTORY
+
 export const METRIC_VERSION = '1.1.0';
 export const MODEL_SCHEMA = 'sales-desk-model-v1';
 
@@ -180,7 +223,7 @@ export const TAB_FIELDS = {
   Pipeline: ['person_id', 'stage', 'last_touch', 'next_step', 'next_step_due', 'days_since_last_touch', 'stage_override'],
   Review: ['review_id', 'interaction_id', 'source_key', 'reason', 'candidate_ids', 'question', 'status', 'resolved_by', 'resolved_at', 'resolution_interaction_id'],
 };
-export const SETTINGS_FIELDS = ['tracking_started_at', 'week_starts_on', 'weekly_report_day', 'buyer_stale_days', 'partner_active_days', 'partner_quiet_days', 'snapshot_stale_hours', 'morning_run_time', 'fixture'];
+export const SETTINGS_FIELDS = ['training_inventory_snapshot', 'current_inventory_unit_ids', 'tracking_started_at', 'week_starts_on', 'weekly_report_day', 'buyer_stale_days', 'partner_active_days', 'partner_quiet_days', 'snapshot_stale_hours', 'morning_run_time', 'fixture'];
 export const PROPERTY_FIELDS = ['property_id', 'name', 'sales_launch_date', 'total_units', 'historical_sold_count', 'brand_tokens', 'buildings', 'board_units'];
 export const BOARD_FIELDS = ['unit_id', 'building', 'floor', 'display_order', 'tracking_scope'];
 export const BUILDING_FIELDS = ['building', 'label'];
@@ -252,6 +295,9 @@ export function buildModel(snap, opts = {}) {
   if (!prop) throw new Error('snapshot: no property');
   const pid = prop.property_id;
   const tabs = snap.tabs;
+  const inventory = DeskInventory.resolve(tabs.Units, snap.settings);
+  const currentIds = new Set(inventory.current.map(u=>str(u.unit_id)));
+  const snapshotAvailability=DeskInventory.nonpersonalAvailability(tabs.Units,snap.settings,{mode:snap.mode,interactions:tabs.Interactions});
   const local = (iso) => localDate(iso, tz);
 
   // Campaign coverage from source metadata.
@@ -263,7 +309,8 @@ export function buildModel(snap, opts = {}) {
   }
 
   // ---- interactions: validate, isolate invalid rows, dedupe source keys
-  const rawRows = (tabs.Interactions || []).map((r) => ({ ...r, stage: stageName(r.stage) }));
+  const recapReceipt=r=>r.record_type==='decision'&&r.event==='note'&&r.summary==='Sales recap generated.'&&['person_id','partner_id','unit_id','stage','unit_status','next_step','next_step_due'].every(k=>!r[k]);
+  const rawRows = (tabs.Interactions || []).filter(r=>!recapReceipt(r)).map((r) => ({ ...r, stage: stageName(r.stage) }));
   const ordered = rawRows.slice().sort((a, b) => {
     const la = Date.parse(a.logged_at || '') || 0, lb = Date.parse(b.logged_at || '') || 0;
     return la - lb || String(a.interaction_id).localeCompare(String(b.interaction_id));
@@ -385,9 +432,11 @@ export function buildModel(snap, opts = {}) {
     let currencyError = null;
     if (currency && currency !== 'USD') { currencyError = currency; price = null; diag('error', 'unsupported_currency', id, currency); }
     if (price === undefined) { price = null; diag('error', 'invalid_row', id, 'list_price'); }
-    const listed = str(u.listed_date) || prop.sales_launch_date || null;
+    const listed = str(u.listed_date) || null;
     unitById.set(id, {
       unit_id: id, property_id: pid, tracking_scope: 'tracked',
+      ...(inventory.configured ? {current_inventory:currentIds.has(id)} : {}),
+      ...(snapshotAvailability.has(id)?{nonpersonal_availability:true}:{}),
       type: str(u.type), size: toNum(u.size) ?? null, size_unit: str(u.size_unit),
       ...unitAreas(u),
       list_price_cents: price, currency: currencyError ? currency : 'USD', currency_error: currencyError,
@@ -553,6 +602,8 @@ function normalizeSettings(s, tz, diag) {
   }
   if (!WEEKDAYS.includes(s.week_starts_on)) { out.week_starts_on = null; diag('warn', 'setting_not_configured', 'week_starts_on'); }
   if (!isTimestamp(s.tracking_started_at)) { out.tracking_started_at = null; diag('warn', 'setting_not_configured', 'tracking_started_at'); }
+  if (!Object.hasOwn(s, DeskInventory.KEY)) delete out[DeskInventory.KEY];
+  if (!Object.hasOwn(s, DeskInventory.SNAPSHOT_KEY)) delete out[DeskInventory.SNAPSHOT_KEY];
   return out;
 }
 
@@ -705,13 +756,22 @@ function acquisition(first, model) {
   return { campaign_id: first.campaign_id, reason: null };
 }
 
+// Acquisition evidence never comes from the channel used to capture a contact.
+function acquisitionSource(value, kind) {
+  const raw = String(value || '').trim().replace(/\s+/g, ' ');
+  const lower = raw.toLowerCase();
+  if (!raw || ['unknown', 'not recorded', 'lead source unknown', 'n/a', 'chat note', 'chat voice note', 'voice note', 'chat transcript', 'transcript'].includes(lower)) return null;
+  const labels = { 'facebook ad': 'Facebook ad', 'instagram ad': 'Instagram ad', 'ocn instagram account': 'OCN Instagram account', 'meta ad': 'Meta ad', website: 'website', clickadvisor: 'ClickAdvisor', 'referral partner': 'referral partner', 'walk in': 'walk-in', 'walk-in': 'walk-in', 'friend or family': 'friend or family', other: 'other' };
+  const canonical = labels[lower] || lower;
+  return { key: `${kind}:${canonical}`, kind, value: raw };
+}
 function firstSource(first, b) {
-  // Confirmed acquisition source is separate from the first contact channel.
-  // Older exports lack source and retain their original attribution fallback.
-  if (b.source) return { key: `source:${b.source}`, kind: 'source', value: b.source };
-  if (first && first.utm_source) return { key: `utm:${first.utm_source}`, kind: 'utm', value: first.utm_source };
-  if (b.first_channel) return { key: `channel:${b.first_channel}`, kind: 'channel', value: b.first_channel };
-  return { key: 'unknown', kind: 'unknown', value: null };
+  return acquisitionSource(b.source, 'source') || acquisitionSource(first && first.utm_source, 'utm') || { key: 'unknown', kind: 'unknown', value: null };
+}
+
+/** Report grouping only. Original People ownership and audit history stay intact. */
+export function reportOwner(owner) {
+  return /^andie(?: wilber)?$/i.test(String(owner || '').trim()) ? '__review' : owner || '__none';
 }
 
 function disputesOf(model, buyers) {
@@ -752,7 +812,7 @@ export function unitMatches(u, f = {}) {
 }
 
 export function selectUnits(model, f = {}) {
-  return derive(model).unitList.filter((u) => u.tracking_scope === 'tracked' && unitMatches(u, f));
+  return derive(model).unitList.filter((u) => u.tracking_scope === 'tracked' && (!Object.hasOwn(model.scope.settings, DeskInventory.KEY) || u.current_inventory === true) && unitMatches(u, f));
 }
 
 /** A non-negative whole number from a number or a digits-only string; anything else is null. */
@@ -775,9 +835,12 @@ export function unitCount(model, f = {}) {
     historical = wholeCount(prop.historical_sold_count);
     total = wholeCount(prop.total_units) ?? total + (historical || 0);
   }
+  const explicit = Object.hasOwn(model.scope.settings, DeskInventory.KEY);
+  const retained = st.unitList.filter(u=>u.current_inventory===false).length;
+  if(explicit){historical=null;total=selectUnits(model).length;}
   const secured = counts.reserved + counts['promesa signed'] + counts.sold;
-  return R('unit_count', { ...counts, secured, tracked: sel.length, sold_before_tracking: historical, development_total: total },
-    { filters: f, refs: sel.map((u) => u.unit_id), scope: 'development board', unknown: counts.unknown, status: counts.unknown ? 'incomplete' : 'ok' });
+  return R('unit_count', { ...counts, secured, tracked: sel.length, sold_before_tracking: historical, development_total: total, ...(explicit?{retained_legacy:retained}:{}) },
+    { filters: f, refs: sel.map((u) => u.unit_id), scope: explicit?'current inventory':'development board', unknown: counts.unknown, status: counts.unknown ? 'incomplete' : 'ok' });
 }
 
 function unknownOpts(all, n) {
@@ -980,7 +1043,7 @@ export function buyersByOwner(model, f = {}) {
   const counts = {}, members = {};
   const sel = st.buyerList.filter((b) => b.active && buyerMatches(b, f, model));
   for (const b of sel) {
-    const k = b.owner || '__none';
+    const k = reportOwner(b.owner);
     counts[k] = (counts[k] || 0) + 1;
     (members[k] = members[k] || []).push(b.person_id);
   }
@@ -1072,32 +1135,36 @@ export function costPeriod(model, f = {}) {
   const sel = weeks.filter((w) => w.index >= from && w.index <= to);
   if (!sel.length) return { weeks: [], start: null, end: null, partial: false };
   const last = sel[sel.length - 1];
-  const rows = model.entities.campaigns.filter((c) => c.week_start === last.start);
-  const through = rows.reduce((m, c) => (c.covered_through && c.covered_through < m ? c.covered_through : m), last.end);
+  const rows = model.entities.campaigns.filter((c) => c.week_start === last.start && (!f.campaign || c.campaign_id === f.campaign));
+  const through = rows.reduce((m, c) => (c.covered_through && c.covered_through < m ? c.covered_through : m), last.end < model.meta.as_of_date ? last.end : model.meta.as_of_date);
   return { weeks: sel.map((w) => w.start), start: sel[0].start, end: through, partial: !last.complete, from, to };
 }
 
 function campaignRows(model, f) {
   const p = costPeriod(model, f);
-  return { period: p, rows: model.entities.campaigns.filter((c) => p.weeks.includes(c.week_start) && (!f.campaign || c.campaign_id === f.campaign)) };
+  const rows = model.entities.campaigns.filter((c) => p.weeks.includes(c.week_start) && (!f.campaign || c.campaign_id === f.campaign));
+  const campaigns = selectedCampaigns(model, f);
+  const missingWeeks = p.weeks.filter(week => !campaigns.length || campaigns.some(id => !rows.some(r => r.week_start === week && r.campaign_id === id)));
+  const misalignedWeeks = p.weeks.filter(week => new Set(rows.filter(r => r.week_start === week).map(r => r.covered_through)).size > 1);
+  return { period: p, rows, missingWeeks, misalignedWeeks };
 }
 
 export function spend(model, f = {}) {
   if (!model.scope.weeks.length) return R('spend', null, { unit: 'usd_cents', currency: 'USD', status: 'unknown', reason: 'not_configured', scope: 'campaign weeks', filters: f });
-  const { period, rows } = campaignRows(model, f);
-  const missing = rows.filter((r) => r.spend_cents == null).length;
+  const { period, rows, missingWeeks, misalignedWeeks } = campaignRows(model, f);
+  const missing = rows.filter((r) => r.spend_cents == null).length + missingWeeks.length + misalignedWeeks.length;
   const total = rows.reduce((t, r) => t + (r.spend_cents || 0), 0);
-  return R('spend', total, { unit: 'usd_cents', currency: 'USD', ps: period.start, pe: period.end, filters: f, scope: 'campaign weeks',
-    unknown: missing, status: missing ? 'incomplete' : total === 0 ? 'zero' : 'ok', detail: { rows: rows.length, partial: period.partial } });
+  return R('spend', missing ? null : total, { unit: 'usd_cents', currency: 'USD', ps: period.start, pe: period.end, filters: f, scope: 'campaign weeks',
+    unknown: missing, status: missing ? 'incomplete' : total === 0 ? 'zero' : 'ok', reason: missing ? 'unavailable' : null, detail: { rows: rows.length, partial: period.partial, known_subtotal: total, missing_weeks: missingWeeks, misaligned_weeks: misalignedWeeks } });
 }
 
 export function platformLeads(model, f = {}) {
   if (!model.scope.weeks.length) return R('platform_leads', null, { status: 'unknown', reason: 'not_configured', scope: 'platform-reported leads', filters: f, detail: { known_subtotal: null } });
-  const { period, rows } = campaignRows(model, f);
-  const missing = rows.filter((r) => r.platform_lead_count == null).length;
+  const { period, rows, missingWeeks, misalignedWeeks } = campaignRows(model, f);
+  const missing = rows.filter((r) => r.platform_lead_count == null).length + missingWeeks.length + misalignedWeeks.length;
   const total = rows.reduce((t, r) => t + (r.platform_lead_count || 0), 0);
   return R('platform_leads', missing ? null : total, { ps: period.start, pe: period.end, filters: f, scope: 'platform-reported leads',
-    unknown: missing, status: missing ? 'incomplete' : total === 0 ? 'zero' : 'ok', detail: { known_subtotal: total, partial: period.partial } });
+    unknown: missing, status: missing ? 'incomplete' : total === 0 ? 'zero' : 'ok', reason: missing ? 'unavailable' : null, detail: { rows: rows.length, known_subtotal: total, partial: period.partial, missing_weeks: missingWeeks, misaligned_weeks: misalignedWeeks } });
 }
 
 export function costPerPlatformLead(model, f = {}) {
@@ -1230,14 +1297,16 @@ export function sourceLeads(model, f = {}) {
   const p = f.week_from != null || f.week_to != null ? costPeriod(model, f) : { start: null, end: null };
   // Buyer-only chart uses exact dates of the selected weeks, not the campaign covered-through date.
   const weeks = model.scope.weeks.filter((w) => p.weeks ? p.weeks.includes(w.start) : true);
-  const start = weeks[0] ? weeks[0].start : null, end = weeks.length ? weeks[weeks.length - 1].end : null;
-  const by = {}, unknown = [];
+  const start = weeks[0] ? weeks[0].start : null, end = weeks.length ? [weeks[weeks.length - 1].end, model.meta.as_of_date].sort()[0] : null;
+  const by = {}, unknown = [], missingDate = [], excluded = [];
   const series = {};
   for (const b of st.buyerList) {
     if (f.campaign && b.acquisition.campaign_id !== f.campaign) continue;
     if (f.source && b.first_source.key !== f.source) continue;
-    if (!b.first_touch_date || b.first_source.kind === 'unknown') { unknown.push(b.person_id); continue; }
-    if (!inRange(b.first_touch_date, start, end)) continue;
+    // Undated buyers cannot be assigned to a reporting period, even when their source is known.
+    if (!b.first_touch_date) { missingDate.push(b.person_id); continue; }
+    if (!inRange(b.first_touch_date, start, end)) { excluded.push(b.person_id); continue; }
+    if (b.first_source.kind === 'unknown') { unknown.push(b.person_id); continue; }
     (by[b.first_source.key] = by[b.first_source.key] || []).push(b.person_id);
     const w = weeks.find((x) => b.first_touch_date >= x.start && b.first_touch_date <= x.end);
     if (w) { series[b.first_source.key] = series[b.first_source.key] || {}; series[b.first_source.key][w.start] = (series[b.first_source.key][w.start] || 0) + 1; }
@@ -1245,14 +1314,14 @@ export function sourceLeads(model, f = {}) {
   const total = Object.values(by).reduce((t, l) => t + l.length, 0);
   return R('source_leads', Object.fromEntries(Object.entries(by).map(([k, v]) => [k, v.length])), {
     scope: 'canonical buyers', ps: start, pe: end, filters: f, unknown: unknown.length,
-    detail: { total, members: by, unknown, weeks: weeks.map((w) => w.start), series },
+    detail: { total, members: by, unknown, missing_date: missingDate, missing_date_count: missingDate.length, outside_period: excluded, weeks: weeks.map((w) => w.start), series },
   });
 }
 
 export function buyerOrigin(model, f = {}) {
   const sl = sourceLeads(model, f);
   const st = derive(model);
-  const ids = Object.values(sl.detail.members).flat();
+  const ids = [...Object.values(sl.detail.members).flat(), ...sl.detail.unknown];
   const by = {};
   let notRecorded = 0;
   for (const id of ids) {
@@ -1321,8 +1390,8 @@ export function typeDemand(model, f = {}) {
 
 export function typeSupply(model, f = {}) {
   const by = {};
-  for (const u of derive(model).unitList) {
-    if (u.tracking_scope !== 'tracked' || !u.type) continue;
+  for (const u of selectUnits(model)) {
+    if (!u.type) continue;
     if (!(u.type in by)) by[u.type] = 0;
     if (u.status === 'available' || u.status === 'held') by[u.type]++;
   }
@@ -1335,7 +1404,7 @@ export function demandPerSupply(model, f = {}) {
   const out = {};
   for (const t of new Set([...Object.keys(d), ...Object.keys(s)])) {
     const dem = d[t] || 0, sup = s[t] || 0;
-    const prices = st.unitList.filter((u) => u.type === t && u.list_price_cents != null).map((u) => u.list_price_cents);
+    const prices = selectUnits(model).filter((u) => u.type === t && u.list_price_cents != null).map((u) => u.list_price_cents);
     out[t] = { demand: dem, supply: sup, ratio: sup === 0 ? null : dem / sup, status: sup === 0 ? 'no_supply' : 'ok',
       price_min_cents: prices.length ? Math.min(...prices) : null, price_max_cents: prices.length ? Math.max(...prices) : null };
   }
@@ -1408,8 +1477,8 @@ export function commissionExposure(model) {
   const st = derive(model);
   const disputed = disputedPeople(model);
   const rows = [];
-  for (const u of st.unitList) {
-    if (u.tracking_scope !== 'tracked' || !['reserved', 'promesa signed'].includes(u.status) || !u.holder_person_id) continue;
+  for (const u of selectUnits(model)) {
+    if (!['reserved', 'promesa signed'].includes(u.status) || !u.holder_person_id) continue;
     const b = st.buyers.get(u.holder_person_id);
     const partnerId = b && b.referring_partner_id;
     if (!partnerId) { rows.push({ unit_id: u.unit_id, person_id: u.holder_person_id, partner_id: null, group: 'no_partner', cents: null }); continue; }
@@ -1691,7 +1760,7 @@ export function computeReport(model, reportId, f = defaultFilters(model, reportI
 const D = (id, rule, unit, applicable_filters, unknown_rule, zero_rule) => ({ id, rule, unit, applicable_filters, unknown_rule, zero_rule, version: METRIC_VERSION });
 export const REGISTRY = [
   D('revenue_insights', 'First-contact cohort grouped by accepted referral partner, first campaign or confirmed acquisition source (legacy channel fallback); current lost/on-hold buyers by latest dated outcome reason and prior confirmed stage; buyer groups by confirmed People intended use. Tours require completion, reservations require deposit evidence. Conversion uses cohort buyers and toured buyers with a later reservation. Velocity is median nonnegative days to first deposit or contract. Closed credit is accepted partner or acquisition source, flagged by open referral disputes. Top three sources ranked by buyers.', 'rows', ['revenue_period', 'buyer_segment'], 'Missing reason/type stays unknown; zero denominators display a dash; missing velocity shows not recorded. Undated first contacts excluded only when date filtering.', 'Empty cohorts have zero buyers.'),
-  D('unit_count', 'Tracked Units rows by current reconstructed status, plus the configured historical cells on the board, or the Properties tab sold-before-tracking count when the board marks none. Historical cells never enter tracked metrics.', 'count', ['building', 'floor', 'type', 'status'], 'Units without a board location are listed as Location not supplied.', 'A status with no units shows zero.'),
+  D('unit_count', 'When configured, current inventory IDs select stock; retained earlier inventory remains in historical activity and named-unit details. Otherwise tracked Units rows by current reconstructed status, plus the configured historical cells on the board, or the Properties tab sold-before-tracking count when the board marks none. Historical cells never enter tracked metrics.', 'count', ['building', 'floor', 'type', 'status'], 'Units without a board location are listed as Location not supplied.', 'A status with no units shows zero.'),
   D('remaining_to_secure', 'Tracked units currently available or held.', 'count', ['building', 'floor', 'type', 'status'], 'None.', 'Zero means no buyer inventory remains to secure; investor-held units are unavailable.'),
   D('remaining_to_close', 'Tracked units available, held, reserved or under promesa; investor-held units are unavailable and excluded.', 'count', ['building', 'floor', 'type', 'status'], 'None.', 'Zero means no buyer inventory remains to close.'),
   D('inventory_value', 'Sum of current USD list prices of tracked available, held, reserved and promesa units. Investor-held units are excluded.', 'usd', ['building', 'floor', 'type', 'status'], 'A missing price makes the subtotal incomplete.', 'Zero when nothing remains.'),
@@ -1720,7 +1789,7 @@ export const REGISTRY = [
   D('impressions', 'Sum of verified impressions for disjoint campaign-week delivery rows.', 'count', ['week range', 'campaign'], 'Unknown fields are unavailable.', 'Zero shows No impressions.'),
   D('reach', 'Connector campaign-week reach only; never summed.', 'count', ['week range', 'campaign'], 'Missing shows not recorded.', 'Not combinable across weeks.'),
   D('ctr', 'Link clicks divided by impressions times 100.', 'percent', ['week range', 'campaign'], 'Unknown fields are unavailable.', 'Zero impressions shows No impressions.'),
-  D('source_leads', 'Canonical buyers by earliest first-touch date and confirmed People source; older exports fall back to earliest-touch utm_source, then legacy first_channel. First contact channel is separate from acquisition source.', 'count', ['week range', 'campaign', 'source'], 'Missing first dates or sources stay Unknown, outside timed totals.', 'Zero shows zero.'),
+  D('source_leads', 'Canonical buyers by earliest first-touch date and confirmed People source; older exports fall back only to explicit earliest-touch utm_source. First contact channel is separate from acquisition source.', 'count', ['week range', 'campaign', 'source'], 'Unknown sources count only within the selected dates. Missing first dates remain separate and unassigned to any period.', 'Zero shows zero.'),
   D('buyer_origin', 'Canonical buyers in the selected first-touch cohort by supplied home city and country.', 'count', ['week range', 'campaign', 'source'], 'Missing city or country stays visible as not recorded.', 'Zero shows zero.'),
   D('unit_inquiries', 'Distinct canonical buyers per tracked unit with an explicit unit-linked inquiry in the period.', 'buyer/unit pairs', ['date range', 'building', 'floor', 'type', 'status', 'price'], 'Unlinked inquiries do not add a unit.', 'Zero shows zero.'),
   D('unit_tours', 'Distinct canonical buyers per tracked unit with a completed tour in the period. Bookings do not count.', 'buyer/unit pairs', ['date range', 'building', 'floor', 'type', 'status', 'price'], 'None.', 'Zero shows zero.'),

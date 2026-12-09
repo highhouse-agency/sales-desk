@@ -21,6 +21,9 @@ tracking_started_at,2026-08-24T00:00:00-06:00
 report_artifact,
 task_owners,Carmen | carmen@patio-niebla.example | Basil; Bea | bea@patio-niebla.example | Peacock; Rodrigo | rodrigo@patio-niebla.example | Grape; Elena Mercado | elena@patio-niebla.example | Banana; Jorge | jorge@patio-niebla.example | Graphite
 task_calendar,
+operator_languages,Carmen | es; Bea | en
+operator_time_zones,Carmen | America/Mexico_City; Bea | America/Los_Angeles
+ownership_exclusions,Rodrigo
 dashboard_link,
 meta_delivery_fields_verified,no
 setup_status,

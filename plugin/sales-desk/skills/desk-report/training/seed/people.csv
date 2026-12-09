@@ -1,6 +1,6 @@
 person_id,name,email,phone,first_channel,first_touch_date,referring_partner_id,notes,home_city,home_country,instagram_handle,owner,intended_use,lead_id,source,ad,likelihood_override,override_reason,budget_flag,interest_type,budget_range
 B001,Maria Gutierrez,maria.gutierrez@inbox.example,+1-323-555-0101,,2026-09-14,P001,LA production designer; six-week winter base; Sept 14 dinner introduction,LA,United States,,Carmen,own use,OCN-260914-001,other,,40,Set by Carmen: buyer confirmed a financing appointment.,below Ola,Ola,"$450,000"
-B002,Elias Chen,elias.chen@inbox.example,+1-213-555-0102,form,2026-08-24,,LA sound editor; late remote sessions need a call booth,LA,United States,,Carmen,own use,OCN-260824-001,Meta ad,,,,,,
+B002,Elias Chen,elias.chen@inbox.example,+1-213-555-0102,form,2026-08-24,,LA sound editor; late remote sessions need a call booth,LA,United States,,Carmen,own use,OCN-260824-001,Facebook ad,,,,,,
 B003,Nora Patel,nora.patel@inbox.example,+1-718-555-0103,,2026-08-24,P012,Brooklyn architect; ground floor essential; lender checking liquid funds,Brooklyn,United States,,Carmen,own use and rental,OCN-260824-002,other,,,,,,
 B004,Camille Reed,camille.reed@inbox.example,+1-310-555-0104,,2026-08-25,P002,LA costume buyer; comparing 3I shade and loose furniture,LA,United States,,Carmen,rental,OCN-260825-001,other,,,,,,
 B005,Rafael Mena,rafael.mena@inbox.example,+52-55-0000-0105,,2026-08-25,P002,CDMX surgeon; 2J room for mother; accountant needs an introduction,CDMX,Mexico,,Carmen,own use,OCN-260825-002,other,,,,,,
@@ -33,9 +33,9 @@ B031,Diego Aranda,diego.aranda@inbox.example,+52-55-0000-0131,,2026-09-06,P010,C
 B032,Renata Solorzano,renata.solorzano@inbox.example,+52-951-000-0132,,2026-09-06,P011,Oaxaca City restaurateur; palapa tenant noise questions,Oaxaca City,Mexico,,Carmen,own use,OCN-260906-002,other,,,,,,
 B033,Naomi Bell,naomi.bell@inbox.example,+1-323-555-0133,,2026-09-07,P001,LA location scout; filming schedule moved,LA,United States,,Carmen,own use and rental,OCN-260907-001,other,,,,,,
 B034,Tomas Aguilar,tomas.aguilar@inbox.example,+52-81-0000-0134,,2026-09-07,P003,Monterrey controller; needs individual 5I trust estimate,Monterrey,Mexico,,Carmen,rental,OCN-260907-002,other,,,,,,
-B035,Claire Dufour,claire.dufour@inbox.example,+1-604-555-0135,,2026-09-08,P009,Vancouver counselor; district spring-break timing,Vancouver,Canada,,Carmen,own use,OCN-260908-001,other,,,,,,
+B035,Claire Dufour,claire.dufour@inbox.example,+1-604-555-0135,,2026-09-08,P009,Vancouver counselor; district spring-break timing,Vancouver,Canada,,Carmen,own use,OCN-260908-001,Instagram ad,,,,,,
 B036,Silas Bennett,silas.bennett@inbox.example,+44-00-0000-0136,,2026-09-08,P017,Bristol surfboard shaper; nine Carrizalillo winters,Bristol,United Kingdom,,Carmen,own use and rental,OCN-260908-002,other,,,,,,
-B037,Ana Paredes,ana.paredes@inbox.example,+52-55-0000-0137,,2026-09-09,P019,CDMX stylist; comparing 4H shade against rented house,CDMX,Mexico,,Carmen,investment,OCN-260909-001,other,,,,,,
+B037,Ana Paredes,ana.paredes@inbox.example,+52-55-0000-0137,,2026-09-09,P019,CDMX stylist; comparing 4H shade against rented house,CDMX,Mexico,,Carmen,investment,OCN-260909-001,OCN Instagram account,,,,,,
 B038,Priya Nair,priya.nair@inbox.example,+1-512-555-0138,form,2026-09-09,,Austin startup counsel; asks USD-transfer mechanics,Austin,United States,,Carmen,,OCN-260909-002,website,,,,,,
 B039,Omar Ledesma,omar.ledesma@inbox.example,+52-951-000-0139,,2026-09-11,P022,Oaxaca City accountant; needs guaranteed rental return which project does not offer,Oaxaca City,Mexico,,,,OCN-260911-001,other,,,,,,
 B040,Eva Lindholm,eva.lindholm@inbox.example,+46-00-0000-0140,,2026-09-11,P021,Stockholm ceramicist; seasonal 2I base,Stockholm,Sweden,,,own use,OCN-260911-002,other,,,,,,

@@ -68,7 +68,7 @@ export function tzLabel(tz) { return String(tz || '').replace(/_/g, ' '); }
 
 export const statusLabel = (s) => S.status[s] || s || S.reasons.not_recorded;
 export const stageLabel = (s) => S.stage[s] || s || S.stage.unknown;
-export const sourceLabel = (k) => S.source[k] || (k && k.startsWith('utm:') ? k.slice(4) : k ? k.replace(/^(?:channel|source):/, '') : S.source.unknown);
+export const sourceLabel = (k) => S.source[k] || (k && k.startsWith('utm:') ? `${k.slice(4)} (UTM)` : k ? k.replace(/^(?:channel|source):/, '') : S.source.unknown);
 export const activityLabel = (a) => S.activity[a] || S.activity.unknown;
 
 export function weeksText(n) { return t(S.units.weeks, { n }); }
@@ -76,6 +76,7 @@ export function weeksText(n) { return t(S.units.weeks, { n }); }
 /** Display string for a metric result. Unknown, zero, and not-applicable states use their reason copy. */
 export function display(r) {
   if (!r) return S.reasons.unknown;
+  if (['spend', 'platform_leads'].includes(r.metric_id) && r.status === 'incomplete' && r.detail?.rows > 0) return t(S.demand.recordedSubtotal, { value: r.metric_id === 'spend' ? usd(r.detail.known_subtotal) : count(r.detail.known_subtotal) });
   if (r.reason && S.reasons[r.reason] && (r.value == null || r.status !== 'ok')) return S.reasons[r.reason];
   switch (r.metric_id) {
     case 'four_week_absorption': return r.value == null ? S.reasons.unknown : t(S.units.perWeek, { n: rate1(r.value) });
@@ -127,7 +128,7 @@ export function eventDescription(e, names = {}) {
 export function credit(e, { withDate = true } = {}) {
   if (!e) return '';
   const who = S.credit.who[e.logged_by] || e.logged_by || S.credit.unknownWho;
-  const channel = (S.channel[e.channel] || e.channel || '').toLowerCase();
+  const channel = S.channel[e.channel] || String(e.channel || '').toLowerCase();
   const when = e.occurred_date ? date(e.occurred_date) : S.eventUnknownTime;
   if (!withDate) return [who, channel].filter(Boolean).join(', ');
   return t(S.credit.line, { who, channel, date: when }).replace(/, ,/g, ',');

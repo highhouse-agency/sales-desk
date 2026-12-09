@@ -26,6 +26,7 @@ import { cardSvg } from './lib/card.js';
 import liveTarget from './lib/live-target.cjs';
 import publicationTarget from './lib/publication-target.cjs';
 import sanitizer from './lib/sanitize.cjs';
+import reportClock from './lib/report-clock.cjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const STANDING = ['sales-pulse', 'demand-and-ads', 'partner-network', 'unit-interest', 'owner-brief'];
@@ -38,6 +39,7 @@ export function computeReportData(snapshot, { previous = null, buyers = [], cust
   liveTarget.assertLiveTarget({mode:snapshot.mode,target,provenance,content:snapshot});
   if(snapshot.mode==='training'&&provenance&&(provenance.mode!=='training'||provenance.sheet_id!==publicationTarget.TRAINING_SHEET||provenance.status!=='ok'||provenance.origin!=='google-sheets'))throw new BuildError('Training source receipt does not match the training sheet and read time.');
   if(snapshot.mode==='live'&&(!snapshot.sources?.some(s=>s.kind==='sheet')||snapshot.sources.filter(s=>s.kind==='sheet').some(s=>s.source_id!==target.sheet_id||s.retrieved_at!==provenance.retrieved_at)||snapshot.as_of!==provenance.retrieved_at))throw new BuildError('Live export source must match its sheet read receipt and completed time.');
+  snapshot=reportClock.normalizeSnapshotClock(snapshot,provenance);
   const model = M.buildModel(sanitizer.sanitizeReportSnapshot(snapshot));
   const known = new Set(model.entities.buyers.map((b) => b.person_id));
   for (const b of buyers) if (!known.has(b)) throw new BuildError(`buyer brief requested for unknown buyer ${b}`);

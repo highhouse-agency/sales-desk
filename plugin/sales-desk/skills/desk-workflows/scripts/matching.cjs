@@ -1,5 +1,7 @@
 'use strict';
 
+const inventory = require('../../desk-report/scripts/lib/current-inventory.cjs');
+
 const TYPES = ['Casita', 'Nativo', 'Ola'];
 
 function interestTypes(value) {
@@ -65,7 +67,8 @@ function dollars(cents) {
  * when a wanted villa qualifies for the 10% suggestion allowance. Alternatives
  * fit the actual budget. Missing inventory/prices never imply a budget problem.
  */
-function matchUnits(units, buyer = {}) {
+function matchUnits(units, buyer = {}, settings = {}) {
+  const current = inventory.resolve(units, settings).current;
   const result = {
     matches: [], budget_flag: '', flag_text: '',
     likelihood_reason: '', suggested_lost_reason: null,
@@ -78,7 +81,7 @@ function matchUnits(units, buyer = {}) {
   const min = amount(budget.budgetMin);
   if (max == null || max <= 0 || min == null || min > max) return result;
   const interest = interestTypes(Object.hasOwn(buyer, 'unit_type') ? buyer.unit_type : buyer.interest);
-  const available = (Array.isArray(units) ? units : []).flatMap(row => {
+  const available = current.flatMap(row => {
     if (!row || String(row.status || '').trim().toLowerCase() !== 'available') return [];
     const types = interestTypes(row.type);
     const type = types.length === 1 ? types[0] : null;

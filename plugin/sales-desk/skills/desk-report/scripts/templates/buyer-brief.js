@@ -16,7 +16,7 @@ function profile(ctx) {
   const questions = ctx.rd.reviews.filter((r) => r.status === 'open' && (r.person_id === b.person_id || r.candidate_ids.includes(b.person_id)));
   const facts = [
     [S.buyer.stage, `${h(F.stageLabel(b.display_stage))}${b.override ? ` <span class="lines__meta">${h(t(S.overrideNote, { derived: F.stageLabel(b.derived_stage) }))}</span>` : ''}`],
-    [S.buyer.owner, h(b.owner || S.noOwner)],
+    [S.buyer.owner, h(b.owner === '__review' ? S.assignmentReview : b.owner || S.noOwner)],
     [S.buyer.temperature, h(S.temperature[b.lead_temperature || 'not set'])],
     [S.buyer.nextStep, b.next_step ? `${h(b.next_step)}${b.next_step_due ? `<span class="lines__meta">${h(t(S.attention.dueOn, { date: F.date(b.next_step_due, { year: true }) }))}</span>` : ''}` : h(S.buyer.noNextStep)],
     [S.buyer.unitsTitle, units.length ? units.map((u) => `<button type="button" class="sort" data-open="unit" data-id="${h(u)}">${h(u)}</button>`).join(', ') : h(S.buyer.noUnits)],

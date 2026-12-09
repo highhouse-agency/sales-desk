@@ -16,7 +16,7 @@ function activeBuyers(ctx) {
   const list = (r, keys, label) => `<dl class="facts">${keys.map((k) => `<dt>${h(label(k))}</dt><dd>${h(F.displayPath(r, [k]))}</dd>`).join('')}</dl>`;
   const owners = Object.keys(own.value).filter((k) => k !== '__none').sort((a, b) => a.localeCompare(b));
   return `<h3 class="sec__sub">${h(S.pulse.byTemperature)}</h3>${list(temp, Object.keys(temp.value), (k) => S.temperature[k] || k)}`
-    + `<h3 class="sec__sub">${h(S.pulse.byOwner)}</h3>${list(own, [...owners, '__none'], (k) => (k === '__none' ? S.noOwner : k))}`
+    + `<h3 class="sec__sub">${h(S.pulse.byOwner)}</h3>${list(own, [...owners, '__none'], (k) => (k === '__none' ? S.noOwner : k === '__review' ? S.assignmentReview : k))}`
     + `<p class="note">${h(S.pulse.buyersNote)}</p>`;
 }
 

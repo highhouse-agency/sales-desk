@@ -5,6 +5,7 @@
 // Placeholders use {name}. No middle dots and no em dashes in any string.
 
 export const S = {
+  inventoryScope: {snapshot:'Training availability snapshot. Buyer and investor details are not included.',note:'Inventory uses the current catalog. Activity and buyer history include earlier inventory.', earlierPractice:'Earlier practice',earlierInventory:'Earlier inventory',retained:'{n} earlier inventory units retained in history'},
   trainingLabel: 'Training data, invented',
   months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
@@ -29,7 +30,7 @@ export const S = {
   },
   revenue: {
     summary: { 'source-to-sale': 'Which sources bring buyers through to a sale.', 'closed-lost': 'Why buyers stopped and how far they reached.', 'buyer-segments': 'How buyer types move toward a purchase.' },
-    col: { source: 'Source', reason: 'Reason', segment: 'Buyer type', buyers: 'Buyers in', active: 'Active buyers', tours: 'Tours', reservations: 'Reservations', closed: 'Closed', lead_to_tour: 'Tour rate', tour_to_reservation: 'Reservation rate', velocity: 'Median days', stages: 'Stage reached', sources: 'Top sources', credit: 'Sale credit' },
+    col: { source: 'Lead source', reason: 'Reason', segment: 'Buyer type', buyers: 'Buyers in', active: 'Active buyers', tours: 'Tours', reservations: 'Reservations', closed: 'Closed', lead_to_tour: 'Tour rate', tour_to_reservation: 'Reservation rate', velocity: 'Median days', stages: 'Stage reached', sources: 'Top sources', credit: 'Sale credit' },
     dash: '-', buyers: 'Buyers', lost: 'Lost', onHold: 'On hold', topReason: 'Top reason', periods: { all: 'All time', '30': '30 days', '90': '90 days', year: 'This year' }, more: 'More', all: 'All types', from: 'From', through: 'Through', allDates: 'All dates', disputed: 'Disputed', empty: 'No buyers',
     reason: { price: 'Price', timing: 'Timing', financing: 'Financing', location: 'Location', 'chose another property': 'Another property', unresponsive: 'Unresponsive', other: 'Other', unknown: 'Not recorded' },
     segment: { investor: 'Investor', 'second home': 'Second home', mix: 'Mix', other: 'Other', unknown: 'Not recorded' },
@@ -83,9 +84,12 @@ export const S = {
   noRecordedTouch: 'No recorded contact',
 
   source: {
-    'utm:instagram': 'Instagram ads',
-    'utm:facebook': 'Facebook ads',
-    'source:Meta ad': 'Meta ad',
+    'utm:instagram': 'Instagram (UTM)',
+    'utm:facebook': 'Facebook (UTM)',
+    'source:Facebook ad': 'Facebook ad',
+    'source:Instagram ad': 'Instagram ad',
+    'source:OCN Instagram account': 'OCN Instagram account',
+    'source:Meta ad': 'Meta ad', // Separate legacy bucket; never infer a platform.
     'source:website': 'Website',
     'source:ClickAdvisor': 'ClickAdvisor',
     'source:referral partner': 'Referral partner',
@@ -99,7 +103,7 @@ export const S = {
     'channel:web form': 'Web form',
     'channel:ad lead': 'Ad lead',
     'channel:walk-in': 'Walk-in',
-    unknown: 'Source unknown',
+    unknown: 'Lead source unknown',
   },
 
   event: {
@@ -130,6 +134,7 @@ export const S = {
 
   channel: {
     'chat voice note': 'Voice note', 'chat transcript': 'Transcript', 'chat note': 'Chat note', email: 'Email', 'web form': 'Web form', 'ad lead': 'Ad lead',
+    WhatsApp: 'WhatsApp', phone: 'Phone', 'in person': 'In person', Instagram: 'Instagram', other: 'Other',
   },
 
   reasons: {
@@ -176,6 +181,7 @@ export const S = {
   pulse: { units: 'Units', changes: 'Changes since last report', attention: 'Follow-up', buyers: 'Active buyers', byTemperature: 'By lead temperature', byOwner: 'By owner', buyersNote: 'Active buyers are every buyer not closed, on hold, in long-term nurture, or lost.' },
   temperature: { hot: 'Hot', warm: 'Warm', cold: 'Cold', 'not a fit': 'Not a fit', 'not set': 'Not set' },
   noOwner: 'No owner',
+  assignmentReview: 'Assignment needs review',
 
   // ---- shared components
 
@@ -229,7 +235,7 @@ export const S = {
     none: 'No follow-up items recorded.',
     show: 'All {n} items',
     noStep: 'No next step recorded',
-    reviewReason: { 'identity uncertainty': 'Identity uncertain', 'missing attribution': 'Attribution missing', 'referral conflict': 'Referral conflict', 'unreadable source material': 'Source unreadable' },
+    reviewReason: { 'identity uncertainty': 'Identity uncertain', 'missing attribution': 'Attribution missing', 'missing lead source': 'Lead source missing', 'referral conflict': 'Referral conflict', 'unreadable source material': 'Source unreadable' },
   },
 
   limitations: {
@@ -241,6 +247,7 @@ export const S = {
     filtered: 'Selection: {summary}',
     emptyFilter: 'No results for this selection',
     scopeAll: 'Whole development',
+    inventoryActivityScope: '{scope}. Current inventory; activity includes earlier inventory',
     asOf: 'As of {datetime}, {tz}',
     alt: '{title} card for {property}',
     caption: '{scope}, as of {date}',
@@ -260,19 +267,22 @@ export const S = {
     leadSpend: 'Campaign spend',
     leadLeads: 'Platform leads',
     leadCpl: 'Cost per platform lead',
-    leadDeposits: 'Buyers with paid deposits',
-    depositsOutside: 'Outside campaign cost: {partner} paid deposits came through partner introductions and {unknown} had no campaign on the first touch.',
+    leadDeposits: 'Paid deposits, all sources',
+    depositsOutside: 'Outside campaign cost: {partner} partner introductions, {unknown} with no campaign on the first touch, {other} from other campaigns.',
     noWeeks: 'No reporting weeks are configured.',
     platformNote: 'Meta counts platform leads. The records identify matched buyers.',
     periodAll: 'All weeks, {range}',
     periodLast4: 'Last four complete weeks, {range}',
-    tableNote: 'Costs cover whole reporting weeks: {range}. Meta counts platform leads. Outcomes count buyers first reached through each campaign. Booked and completed each count a buyer once, in the week of their first explicit booking or completion. They are separate milestones, not current visit counts.',
+    tableNote: 'Selected reporting period: {range}. Meta counts platform leads. Outcomes count buyers first reached through each campaign. Booked and completed each count a buyer once, in the week of their first explicit booking or completion. They are separate milestones, not current visit counts.',
     firstTouch: 'first contact {date}',
     noMatched: 'No buyer in the records first arrived through this campaign.',
     campaignsTitle: 'Campaign results',
     sourceTitle: 'Recorded first-contact sources',
     sourceNote: 'These counts use the buyer’s recorded first contact in the selected weeks. They describe acquisition, not readiness or referral credit.',
-    sourceUnknown: 'Source or first-contact date unknown',
+    sourceUnknown: 'Lead source unknown',
+    sourceMissingDate: 'First-contact date unknown',
+    recordedSubtotal: '{value} recorded',
+    incompleteCoverage: 'Campaign coverage is incomplete. Recorded amounts are subtotals.',
     col: {
       campaign: 'Campaign', spend: 'Spend', leads: 'Platform leads', cpl: 'Cost per platform lead',
       deposits: 'Buyers with paid deposits', discovery: 'Buyers reached discovery', booked: 'Buyers booked a tour', tours: 'Buyers completed a tour',
@@ -296,7 +306,7 @@ export const S = {
     touchAbout: 'Conversation about {name}',
     agent: 'Referral partner',
     col: { name: 'Agent', referrals: 'Accepted referrals', furthest: 'Furthest stage', lastTouch: 'Last conversation', activity: 'Contact recency' },
-    sort: { name: 'Name', last_touch: 'Last conversation', referrals: 'Referrals', conversion: 'Conversion', exposure: 'Exposure' },
+    sort: { name: 'Name', last_touch: 'Last conversation', referrals: 'Referrals', furthest: 'Furthest stage' },
     drawerBuyers: 'Accepted referrals',
     drawerNoBuyers: 'No accepted referrals.',
     drawerTouches: 'Conversations',

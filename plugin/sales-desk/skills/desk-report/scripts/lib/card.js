@@ -48,7 +48,7 @@ export function bigNumbers(ctx) {
       { value: sellout, label: so && so.value ? S.numbers.sellout : S.numbers.selloutPlain },
     ];
     case 'demand-and-ads': return [
-      { value: F.usd(m.spend.value), label: S.demand.leadSpend },
+      { value: F.display(m.spend), label: S.demand.leadSpend },
       { value: F.display(m.platform_leads), label: S.demand.leadLeads },
       { value: F.display(m.cost_per_platform_lead), label: S.demand.leadCpl },
       { value: F.display(m.deposit_buyers), label: S.demand.leadDeposits },
@@ -76,7 +76,7 @@ export function bigNumbers(ctx) {
     case 'custom.spend-vs-closings': {
       const c = m.closings_by_partner;
       return [
-        { value: F.usd(m.spend.value), label: S.custom.leadSpend },
+        { value: F.display(m.spend), label: S.custom.leadSpend },
         { value: F.display(m.platform_leads), label: S.custom.leadLeads },
         { value: c.status === 'zero' ? S.reasons.no_closings : F.count(c.value.accepted), label: S.custom.leadClosings },
       ];
@@ -88,7 +88,7 @@ export function bigNumbers(ctx) {
 /** "5 secured / 2 held / 13 available", plus the earlier sales. */
 export function unitsLine(rd) {
   const c = M.unitCount(rd).value;
-  return { line: t(S.units.line, { secured: c.secured, held: c.held, available: c.available }), earlier: c.sold_before_tracking == null ? S.units.earlierUnknown : t(S.units.earlier, { n: c.sold_before_tracking }) };
+  return { line: t(S.units.line, { secured: c.secured, held: c.held, available: c.available }), earlier: c.retained_legacy != null ? t(S.inventoryScope.retained,{n:c.retained_legacy}) : c.sold_before_tracking == null ? S.units.earlierUnknown : t(S.units.earlier, { n: c.sold_before_tracking }) };
 }
 
 function cardScope(ctx) {
@@ -100,7 +100,8 @@ function cardScope(ctx) {
   if (st.revenue_period && st.revenue_period !== 'all') parts.push(S.revenue.periods[st.revenue_period]);
   if (st.buyer_segment) parts.push(S.revenue.segment[st.buyer_segment] || st.buyer_segment);
   if (st.date_from || st.date_to) parts.push([st.date_from ? `${S.revenue.from} ${F.date(st.date_from)}` : '', st.date_to ? `${S.revenue.through} ${F.date(st.date_to)}` : ''].filter(Boolean).join(', '));
-  return parts.length ? t(S.card.filtered, { summary: parts.join(', ') }) : S.card.scopeAll;
+  const scope = parts.length ? t(S.card.filtered, { summary: parts.join(', ') }) : S.card.scopeAll;
+  return ctx.reportId === 'unit-interest' && Object.hasOwn(ctx.rd.scope.settings, 'current_inventory_unit_ids') ? t(S.card.inventoryActivityScope, { scope }) : scope;
 }
 
 function cardEmpty(ctx) {

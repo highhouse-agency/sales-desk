@@ -103,7 +103,7 @@ Rodrigo, Elena and Jorge are task owners but not operators. They may own tasks a
 
 Carmen owns B001 to B038, including the lost buyers among them. B039 and B040 have no owner. That gap is intentional: the morning run lists buyers with no owner, and the desk never fills one in by guess.
 
-Each active buyer with a seeded next step has one open task in `tasks.csv`, T001 to T036, with the same wording and due date as its Pipeline next step. Carmen owns 32 of them. Bea owns the four desk follow-ups: T013 and T014 (ask Elena for the 30% installment receipts for Paloma and Luc), T015 (check Sofia Del Rio's signature before the deadline), and T020 (ask Gabriel for Ines's Spanish contract sample). Every seed task was created by Carmen when its next step was logged. The four lost buyers (B025, B030, B033, B039) have no task. Several tasks are already overdue on October 2; that is realistic, not an error. The seed predates the Tasks tab, so no task has a `task_opened` history row or a calendar event.
+Each active buyer with a seeded next step has one open task in `tasks.csv`, T001 to T036, with the same wording and due date as its Pipeline next step. Carmen owns 32 of them. Bea owns the four desk follow-ups: T013 and T014 (ask Elena for the 30% installment receipts for Paloma and Luc), T015 (check Sofia Del Rio's signature before the deadline), and T020 (ask Gabriel for Ines's Spanish contract sample). Every seed task was created by Carmen when its next step was logged. The four lost buyers (B025, B030, B033, B039) have no task. Several tasks are already overdue on October 2; that is realistic, not an error. The seed predates the Tasks tab, so no task has a `task_opened` history row or a calendar event. Missing details stay blank and appear in a compact summary, with at most two questions next. Task offers count toward the question limit. Collecting details is optional: explicit Add task choice rebuilds the preview with one combined task, its actual gaps and confirmed roster owner/date; only a later Save creates it. An unanswered offer plus Save creates nothing. Required blockers use successive short turns before affected saves. Spanish uses Falta; saved task text stays English. Reuse equivalent open work. Declining or ignoring the offer never creates a task, Calendar event or Review substitute. Seeded next steps are already approved sales work, not skipped-question tasks.
 
 The buyer owner and the task owner can differ. Carmen owns Paloma Ibarra, while Bea owns the task to chase her receipt.
 
@@ -168,12 +168,14 @@ The ten active partners are P001–P010; fifteen warm partners are P011–P025. 
 
 ## Buyer registry
 
+Lead sources use Facebook ad, Instagram ad, OCN Instagram account, website, ClickAdvisor, referral partner, walk-in, friend or family, other. Legacy Meta ad remains a separate bucket. Elias (B002) confirms Facebook ad; the invented first-contact facts for B035 confirm Instagram ad and B037 confirms seeing an OCN Instagram post (OCN Instagram account). These acquisition facts do not change their recorded first contact method or accepted referrer. Leonie (B030) retains legacy Meta ad because the platform is unconfirmed. No platform is inferred from a campaign, form or contact channel.
+
 Names, origins, needs, and accepted relationships below fix the training facts. Origins are buyer-supplied home locations, also stored in People as `home_city` and `home_country`; the countries correspond to the named cities, not phone prefixes or nationality. LA means Los Angeles, United States; CDMX means Mexico City, Mexico. Instagram handles remain blank because none has been supplied yet. `people.csv` supplies the exact contact spellings. Accepted partner means an agreement on attribution, not merely a mention in an incoming claim. Two people sharing one email remain two starting records.
 
 | Buyer ID | Invented buyer | Origin and specific context | Accepted partner |
 |---|---|---|---|
 | B001 | Maria Gutierrez | LA production designer; wants a quiet six-week winter base; met Carmen at Sofia's Sept 14 dinner. | P001 |
-| B002 | Elias Chen | LA sound editor; asks whether call booths can handle late remote sessions; first arrived through a design ad. | none |
+| B002 | Elias Chen | LA sound editor; asks whether call booths can handle late remote sessions; first arrived through a Facebook design ad. | none |
 | B003 | Nora Patel | Brooklyn architect; wants ground-floor 4B while her lender checks liquid funds. | P012 |
 | B004 | Camille Reed | LA costume buyer; comparing 3I shade with winter sun and wants loose-furniture costs. | P002 |
 | B005 | Rafael Mena | CDMX orthopedic surgeon; considering 2J with a room for his mother; accountant intro pending. | P002 |

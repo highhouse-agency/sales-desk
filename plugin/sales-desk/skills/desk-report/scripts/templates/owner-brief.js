@@ -9,9 +9,9 @@ import { esc as h } from '../lib/format.js';
 function lines(ctx) {
   const n = ctx.narrative;
   const sentences = n && n.summary ? n.summary.split(/(?<=\.)\s+/).filter(Boolean) : [];
-  const att = n && n.attention && n.attention[0] ? n.attention[0] : S.attention.none;
-  const list = [...sentences.slice(0, 2), att];
-  return `<ul class="lines">${list.map((x) => `<li>${h(x)}</li>`).join('')}</ul><p class="note"><a href="index.html">${h(S.owner.openPulse)}</a></p>`;
+  const att = n && n.attention && n.attention[0] ? n.attention[0] : null;
+  const list = [...sentences.slice(0, 2), ...(att ? [att] : [])];
+  return `<ul class="lines">${list.map((x) => `<li>${h(x)}</li>`).join('')}</ul>${att ? '' : C.attentionLines(ctx)}<p class="note"><a href="index.html">${h(S.owner.openPulse)}</a></p>`;
 }
 
 function layout(ctx) {

@@ -4,6 +4,7 @@
 // every figure comes from lib/metrics.js results through lib/format.js.
 
 import * as M from '../lib/metrics.js';
+import { presentationData } from '../lib/presentation.js';
 import { S, t } from '../lib/strings.js';
 import * as F from '../lib/format.js';
 import { cardSvg, bigNumbers, unitsLine } from '../lib/card.js';
@@ -13,6 +14,7 @@ const h = F.esc;
 // ---------------------------------------------------------------- context
 
 export function makeCtx(rd, reportKey, state) {
+  rd = presentationData(rd);
   const reportId = reportKey.startsWith('buyer-brief') ? 'buyer-brief' : reportKey;
   const personId = reportId === 'buyer-brief' ? reportKey.split('.')[1] : null;
   const defaults = M.defaultFilters(rd, reportId);
@@ -81,6 +83,7 @@ export function intro(ctx, { title, sub = '' } = {}) {
     <figure class="photo" hidden></figure>
     <p class="intro__meta meta">${h(meta)}</p>
     <h1 class="intro__title">${h(title || (n && n.headline) || rep.title)}</h1>
+    ${Object.hasOwn(ctx.rd.scope.settings,'current_inventory_unit_ids')?`<p class="intro__sub">${h(S.inventoryScope.note)}${ctx.rd.meta.mode==='training'&&ctx.rd.entities.units.some(u=>u.nonpersonal_availability)?' '+h(S.inventoryScope.snapshot):''}</p>`:''}
     ${sub ? `<p class="intro__sub">${sub}</p>` : ''}
     <p class="stale" id="stale" hidden data-asof="${h(ctx.rd.meta.as_of)}" data-hours="${h(ctx.rd.scope.settings.snapshot_stale_hours ?? '')}">${h(t(S.staleBanner, { hours: ctx.rd.scope.settings.snapshot_stale_hours, datetime: `${F.datetime(ctx.rd.meta.as_of, ctx.rd.meta.reporting_timezone)}, ${F.tzLabel(ctx.rd.meta.reporting_timezone)}` }))}</p>
     ${diag ? `<p class="check">${h(S.recordsNeedCheck)}: ${h(t(S.limitations.diagnostics, { n: diag }))}</p>` : ''}
@@ -109,7 +112,7 @@ export function cardPart(ctx) { return `<div class="card" data-section="card">${
 // ---------------------------------------------------------------- units grid
 
 export function unitsGrid(ctx, { highlight = [] } = {}) {
-  const units = ctx.d.unitList.filter((u) => u.tracking_scope === 'tracked');
+  const units = M.selectUnits(ctx.rd);
   const buildings = [...new Set(units.map((u) => u.building))];
   const labels = Object.fromEntries((ctx.rd.scope.property.buildings || []).map((b) => [b.building, b.label]));
   const hl = new Set(highlight);
@@ -216,7 +219,7 @@ export function drawerUnit(ctx, id) {
   const check = u.mismatch ? `<p class="check">${h(S.recordsNeedCheck)}: ${h(t(S.unitDrawer.recordsCheck, { sheet: text(ctx, F.statusLabel(u.mismatch.sheet)), reconstructed: text(ctx, F.statusLabel(u.mismatch.reconstructed)) }))}</p>` : '';
   return {
     title: t(S.unitDrawer.title, { unit: id }),
-    sub: F.unitPlace(u),
+    sub: u.current_inventory === false ? (ctx.rd.meta.mode==='training'?S.inventoryScope.earlierPractice:S.inventoryScope.earlierInventory) : F.unitPlace(u),
     body: `${check}<dl class="facts">${facts.map(([k, v]) => `<dt>${h(k)}</dt><dd>${v}</dd>`).join('')}</dl><h3>${h(S.unitDrawer.history)}</h3>${hist}<h3>${h(S.unitDrawer.activity)}</h3>${act}`,
   };
 }

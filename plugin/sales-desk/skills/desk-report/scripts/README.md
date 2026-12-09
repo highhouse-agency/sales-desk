@@ -7,7 +7,7 @@ The report system specified in [../specs/02-reports-spec.md](../specs/02-reports
 Run these from the folder that contains `reports/`.
 
 ```sh
-node --test reports/test              # 100 tests
+node --test reports/test              # 131 tests across all 14 suites
 node reports/build.js                 # training build: seed -> reports/out/public/*.html, status.json, out/data/report-data.json
 ```
 
@@ -64,7 +64,7 @@ PLAYWRIGHT_DIR=<dir with node_modules/playwright> [CHROMIUM=<chrome-headless-she
 - **Accent: palm green (`--accent`), used only for focus, selection, and the stale banner.** Terracotta would collide with the warm status ramp.
 - **Names, not IDs.** Buyers, agents, reviews, and campaigns appear by name or description. Unit names from the Units tab (1G, O-01) stay because they are the units' real names. The narrative check allows unit names only, as spec 02 says, and only names that are on the sheet, matched exactly. The buyer card keeps the buyer identifier, because spec 02 forbids buyer names on cards.
 - **The card is typographic:** property, report title, the report's big numbers, the units line ("5 secured / 2 held / 13 available"), and the as-of line.
-- Each history line carries a quiet source credit ("Bea, email" in training) built from `logged_by` and `channel`.
+- Each history line carries a quiet source credit ("Bea, Email" in training) built from `logged_by` and `channel`.
 - Pages and cards use embedded Editorial fonts: Marcellus regular (400) and variable Pontano Sans (400 to 600). Pages include the WOFF2 data URLs directly, with no CDN. For a standalone card, call `cardSvg(ctx, { fontCss: assets().fontCss })`, importing `assets` from `lib/render.js`; the SVG then carries both font files and renders offline.
 
 ## What's verified
@@ -87,9 +87,11 @@ PLAYWRIGHT_DIR=<dir with node_modules/playwright> [CHROMIUM=<chrome-headless-she
 
 ## Standing reports
 
-Sales pulse (Pulse), Demand and ads (Demand), Partner network (Partners), Unit interest (Units), Owner brief (Owner, stable `owner-brief.html` path), Source to sale (Sources), Closed Lost Insights (Closed Lost Insights), and Buyer Segment Insights (Segments). Buyer briefs and custom reports are on request and stay out of the standing menu. Custom labels name the report, such as Ad spend.
+The five default standing pages are Sales pulse (Pulse), Demand and ads (Demand), Partner network (Partners), Unit interest (Units), and Owner brief (Owner, stable `owner-brief.html` path). Source to sale, Closed Lost Insights, and Buyer Segment Insights are drafts outside the default standing set. Buyer briefs and custom reports are on request and stay out of the standing menu. Custom labels name the report, such as Ad spend.
 
-The revenue operations pages share first-contact period and buyer-type filters. Sources uses accepted partner, otherwise the first campaign, otherwise first channel. Lost groups current lost/on-hold buyers by the latest dated outcome reason and prior confirmed stage. Segments groups People `intended_use` as Second home (own use), Investor (rental or investment), Mix (own use with rental or investment, or mix/a mix), Not recorded (blank), or Other; English report labels and Spanish use answers are accepted without accent or case differences; whitespace is collapsed, and English/Spanish conjunctions, hyphens, semicolons, commas and slashes separate combined uses. `interest_type` remains property interest. Velocity is median days from first contact to the earliest confirmed deposit or contract. Blank reasons and types stay Not recorded; unrecognized categories group as Other; missing velocity stays Not recorded; a zero conversion denominator shows a dash. No commission splits are shown.
+Training pages use neutral display aliases for practice references to the desk owner; source records and historical attribution remain intact. Invalid owner assignments group under Assignment needs review. Missing first-contact dates remain separate from dated unknown acquisition sources. Missing campaign weeks show unavailable costs with recorded subtotals retained in metric detail. Per-unit listing age requires a recorded listing date.
+
+The revenue operations pages share first-contact period and buyer-type filters. Sources uses accepted partner, otherwise the first campaign, otherwise confirmed acquisition source or explicit first-touch UTM source. Contact and capture channels never establish acquisition. Lost groups current lost/on-hold buyers by the latest dated outcome reason and prior confirmed stage. Segments groups People `intended_use` as Second home (own use), Investor (rental or investment), Mix (own use with rental or investment, or mix/a mix), Not recorded (blank), or Other; English report labels and Spanish use answers are accepted without accent or case differences; whitespace is collapsed, and English/Spanish conjunctions, hyphens, semicolons, commas and slashes separate combined uses. `interest_type` remains property interest. Velocity is median days from first contact to the earliest confirmed deposit or contract. Blank reasons and types stay Not recorded; unrecognized categories group as Other; missing velocity stays Not recorded; a zero conversion denominator shows a dash. No commission splits are shown.
 
 ## Definitions and coverage
 
@@ -100,3 +102,7 @@ These reports count distinct buyers at their first confirmed booking and first e
 All training people, records and amounts are invented. Training rules come from the snapshot settings: buyer staleness, partner activity thresholds, refresh age and reporting clock. Sheet and campaign coverage dates remain in the report data.
 
 Owner brief is refreshed and shared daily. Cards are generated by Claude on request; report pages have no download control.
+
+## Connected training report clocks
+
+Pass the private provenance sidecar on compute and render: kind sheet, origin google-sheets, mode training, exact configured training sheet_id, status ok, complete true, retrieved_at from the actual completed full read, and report_clock explicitly read from Settings (empty string or null for a verified blank). The snapshot captured_at and sheet-source retrieved_at must match that receipt and source ID. Blank clock resolves as_of to that completed read; each refresh advances only after a new completed read. A valid nonblank clock preserves the exact controlled cutoff and existing future-touch diagnostics. Invalid or unreadable clock evidence stops, never falls back. Connected snapshots cannot carry fixture flags. No snapshot/export/privacy allowlist changes; the clock sidecar is not published. Explicit offline fixture snapshots keep their deterministic clocks. Live reporting is unchanged.

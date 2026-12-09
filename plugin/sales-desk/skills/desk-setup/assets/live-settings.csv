@@ -7,5 +7,8 @@ desk_owner,Alix
 sales_lead,Freddie
 shared_inbox,andie@highhouseagency.com
 task_owners,Alix | <ask Google email> | <ask color>; Freddie | <ask Google email> | <ask color>; Jackson | <ask Google email> | <ask color>
+operator_languages,Freddie | es; Alix | en
+operator_time_zones,Freddie | America/Mexico_City; Alix | America/Los_Angeles
+ownership_exclusions,Andie
 dashboard_link,
 report_artifact,

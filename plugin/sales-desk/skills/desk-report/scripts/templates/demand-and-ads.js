@@ -32,15 +32,15 @@ function campaigns(ctx) {
   trs.push({ cls: 'is-total', cells: { name: h(S.demand.total), spend: h(F.display(ctx.m.spend)), leads: h(F.display(ctx.m.platform_leads)), cpl: h(F.display(ctx.m.cost_per_platform_lead)), discovery: h(F.count(ctx.m.cost_per_outcome.value.qualified_buyers.outcomes)), booked: h(F.count(ctx.m.cost_per_outcome.value.booked_tour_buyers.outcomes)), tours: h(F.count(ctx.m.cost_per_outcome.value.tour_buyers.outcomes)), deposits: h(F.count(ctx.m.cost_per_outcome.value.deposit_buyers.outcomes)) } });
   // Outcomes outside the selected campaigns never sit under campaign cost; they get their own line.
   const oa = ctx.m.outcome_attribution.value.deposit_buyers;
-  const outside = t(S.demand.depositsOutside, { partner: oa.partner, unknown: oa.unknown + oa.other_campaign });
+  const outside = t(S.demand.depositsOutside, { partner: oa.partner, unknown: oa.unknown, other: oa.other_campaign });
   const p = ctx.m.spend;
   const range = p.period_start ? F.range(p.period_start, p.period_end, { year: true }) : S.reasons.not_configured;
-  return `<div data-section="campaigns">${C.table(ctx, cols, trs, { caption: S.demand.campaignsTitle })}<p class="lede">${h(outside)}</p><p class="note">${h(t(S.demand.tableNote, { range }))}</p></div>`;
+  return `<div data-section="campaigns">${C.table(ctx, cols, trs, { caption: S.demand.campaignsTitle })}<p class="lede">${h(outside)}</p><p class="note">${h(t(S.demand.tableNote, { range }))}${p.status === 'incomplete' ? ` ${h(S.demand.incompleteCoverage)}` : ''}</p></div>`;
 }
 
 function sources(ctx) {
   const r=ctx.m.source_leads;
-  return `<div data-section="sources"><dl class="facts">${Object.keys(r.value).map(k=>`<dt>${h(S.source[k]||S.source.unknown)}</dt><dd>${h(F.displayPath(r,[k]))}</dd>`).join('')}<dt>${h(S.demand.sourceUnknown)}</dt><dd>${h(F.count(r.unknown_count))}</dd></dl><p class="note">${h(S.demand.sourceNote)}</p></div>`;
+  return `<div data-section="sources"><dl class="facts">${Object.keys(r.value).map(k=>`<dt>${h(F.sourceLabel(k))}</dt><dd>${h(F.displayPath(r,[k]))}</dd>`).join('')}<dt>${h(S.demand.sourceUnknown)}</dt><dd>${h(F.count(r.unknown_count))}</dd><dt>${h(S.demand.sourceMissingDate)}</dt><dd>${h(F.count(r.detail.missing_date_count))}</dd></dl><p class="note">${h(S.demand.sourceNote)}</p></div>`;
 }
 
 const parts = {

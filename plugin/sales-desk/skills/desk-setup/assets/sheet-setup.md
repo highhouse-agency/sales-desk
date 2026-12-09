@@ -35,7 +35,7 @@ How the desk reads a tab:
 4. Stop and make no writes to the tab if a key's header is missing from row 1, appears twice, or the same `tab` and `key` appear twice in Schema. Name the key and the header. The fix is to edit the Schema `header` cell or row 1 so they match.
 5. If the Schema tab is missing (a sheet built before October 4, 2026), read headers as keys and offer `desk-setup` to add Schema.
 
-The tables below list each tab's keys in their default order. In a new sheet the header equals the key.
+The tables below list each tab's keys in their default order. In a new sheet the header equals the key, except People `source` (header `Lead source`) and `first_channel` (header `First contacted us on`), as `schema.csv` says.
 
 Formats: set every column to Format, Number, **Plain text** before any data goes in, except the columns marked "number." Plain text keeps IDs, ISO timestamps, and `YYYY-MM-DD` dates exactly as written; otherwise Sheets turns them into its own date values and the export breaks.
 
@@ -86,7 +86,7 @@ Formats: set every column to Format, Number, **Plain text** before any data goes
 | B | `name` | text | |
 | C | `email` | text | |
 | D | `phone` | text | |
-| E | `first_channel` | text | first channel list |
+| E | `First contacted us on` (key `first_channel`) | text | first channel list |
 | F | `first_touch_date` | text | |
 | G | `referring_partner_id` | text | |
 | H | `notes` | text | manual column |
@@ -103,7 +103,7 @@ Formats: set every column to Format, Number, **Plain text** before any data goes
 | S | `marketing_permission` | text | yes no list |
 | T | `owner` | text | task owner list |
 | U | `lead_id` | text | unique OCN-YYMMDD-### |
-| V | `source` | text | acquisition source list |
+| V | `Lead source` (key `source`) | text | acquisition source list |
 | W | `ad` | text | |
 | X | `likelihood_override` | number | 0 to 100; blank allowed |
 | Y | `override_reason` | text | required with likelihood override |
@@ -213,7 +213,7 @@ One row per task: a follow-up someone owns, with a due date. Tasks are the desk'
 
 ### Settings
 
-Two columns, one row per setting. These rows replace the old project-instructions settings block. The desk owner changes a filled value by hand; `desk-setup` fills only blank values and never overwrites one. Claude reads them at the start of every chat. A blank value means not configured.
+Two columns, one row per setting. These rows replace the old project-instructions settings block. The desk owner changes filled values by hand except the explicitly requested, owner-reviewed training report_clock switch under desk-report references/report-clock.md. Other filled values are never overwritten; setup fills only blanks. Claude reads them at the start of every chat. A blank value means not configured.
 
 | Col | Header | Format |
 |---|---|---|
@@ -224,7 +224,7 @@ Two columns, one row per setting. These rows replace the old project-instruction
 |---|---|---|
 | `mode` | `training` or `live` | `training` |
 | `reporting_timezone` | IANA zone name. Every timestamp carries this zone's offset. | `America/Mexico_City` |
-| `report_clock` | Training only: the fixed as-of time for reports. Blank in live. | `2026-10-02T23:59:59-06:00` (use `2026-10-02T08:00:00-06:00` for a report on the untouched seed) |
+| `report_clock` | Training: blank uses actual completed sheet-read time; valid nonblank offset ISO fixes a controlled cutoff. Invalid nonblank stops. Live stays blank. | `2026-10-02T23:59:59-06:00` (use `2026-10-02T08:00:00-06:00` for a report on the untouched seed) |
 | `operators` | People who log, separated by `;` | `Carmen; Bea` |
 | `desk_owner` | The operator who runs the desk: setup, the Settings and Schema tabs, and the morning task | `Bea` |
 | `sales_lead` | The operator who leads sales and confirms referrals, qualification, and lost buyers | `Carmen` |
@@ -243,6 +243,10 @@ Two columns, one row per setting. These rows replace the old project-instruction
 | `tracking_started_at` | ISO timestamp with offset | `2026-08-24T00:00:00-06:00` |
 | `report_artifact` | Link to the team's private report page in Claude. Blank until the desk owner publishes it. | blank |
 | `task_owners` | Everyone who can own a buyer or a task, separated by `;`. Each entry is `Name \| Google email \| calendar color`. The color is a Google Calendar event color name: Tomato, Flamingo, Tangerine, Banana, Sage, Basil, Peacock, Blueberry, Lavender, Grape, or Graphite. Task owners do not have to be operators. | `Carmen \| carmen@patio-niebla.example \| Basil; Bea \| bea@patio-niebla.example \| Peacock; Rodrigo \| rodrigo@patio-niebla.example \| Grape; Elena Mercado \| elena@patio-niebla.example \| Banana` |
+| `operator_languages` | Optional `Name \| es; Name \| en`. Validate names against `operators` with trimmed NFC/case-folding and use roster spelling; ignore unknown codes/unlisted names. Conflicting duplicates are unconfigured. Explicit conversation request wins, then saved preference, then latest-message fallback. Own-entry persistence requires preview, Save, fresh Settings preserving other entries, and read-back; others' entries are desk-owner only. Scheduled runs use English. | `Carmen \| es; Bea \| en` |
+| `operator_time_zones` | Optional `Name \| IANA zone; ...`, names validated against `operators`; validate IANA zones, conflicting duplicates are unknown. Conversation proposals use the authenticated operator's day; unknown zone or conflicting local-day wording needs one short question. Live and training chat use the same real operator-local message date, never a separate practice clock. Reports, Today, overdue and Calendar stay in `reporting_timezone`; tours keep appointment-local rules. | `Carmen \| America/Mexico_City; Bea \| America/Los_Angeles` |
+| `ownership_exclusions` | Optional semicolon-separated names, trimmed NFC/case-folded. May name someone outside the roster. Eligible buyer/task owners are `task_owners` minus exclusions, independent of `desk_owner`. Missing means no exclusions, never an inferred personal ban; valid roster entries keep working; only malformed entries need setup. Missing/entirely invalid roster or malformed exclusions needs setup, never an operator fallback. Legacy invalid owners show Needs owner without rewrite. Data repairs still route to desk owner. | `Rodrigo` |
+
 | `task_calendar` | The calendar ID of the shared task calendar (for example `OCN Sales`), from Google Calendar's settings for that calendar. Blank means tasks stay in the sheet and no events are made. | blank |
 | `dashboard_link` | Link to the team's live dashboard in Claude. Blank until the desk owner publishes it. | blank |
 | `meta_delivery_fields_verified` | `no` or `yes` | `no` |
@@ -300,7 +304,7 @@ Data, Data validation, Add rule, Dropdown. Type the values exactly. Set "If the 
 | List | Values |
 |---|---|
 | channel | `chat voice note`, `chat transcript`, `chat note`, `email`, `web form`, `ad lead` |
-| acquisition source | `Meta ad`, `website`, `ClickAdvisor`, `referral partner`, `walk-in`, `friend or family`, `other` |
+| acquisition source | `Facebook ad`, `Instagram ad`, `OCN Instagram account`, `website`, `ClickAdvisor`, `referral partner`, `walk-in`, `friend or family`, `other`. Retain existing `Meta ad` cells unchanged as legacy; never offer it for new records |
 | first channel | `WhatsApp`, `email`, `phone`, `in person`, `form`, `Instagram` |
 | intended use | `vacation home`, `rental or investment`, `both`, `other` |
 | record type | `touch`, `correction`, `decision` |
@@ -316,7 +320,7 @@ Data, Data validation, Add rule, Dropdown. Type the values exactly. Set "If the 
 | size unit | `m2`, `sq ft` |
 | currency | `USD` |
 | property | dropdown from range `Properties!A2:A` |
-| review reason | `possible duplicate`, `identity uncertainty`, `unreadable source`, `referral conflict`, `missing attribution`, `missing date`, `hold confirmation`, `status confirmation`, `data repair`, `unsupported currency` |
+| review reason | `possible duplicate`, `identity uncertainty`, `unreadable source`, `referral conflict`, `missing attribution`, `missing lead source`, `missing date`, `hold confirmation`, `status confirmation`, `data repair`, `unsupported currency` |
 | lost reason | `price`, `timing`, `financing`, `location`, `chose another property`, `unresponsive`, `other` |
 | review status | `open`, `resolved` |
 | task status | `open`, `done`, `cancelled` |
@@ -326,7 +330,7 @@ Data, Data validation, Add rule, Dropdown. Type the values exactly. Set "If the 
 
 Apply each list to the whole column from row 2 down (for example `Interactions!D2:D`).
 
-Use acquisition source for People `source`, and first channel for People `first_channel`. Interactions `channel` records the transport used to log the update. For a walk-in reported later by voice note, save `source=walk-in`, `first_channel=in person`, and `channel=chat voice note`. Keep confirmed original attribution on returning inquiries. For new intended-use writes use the lowercase approved values above; older `own use`, `rental`, `investment`, and `mix` remain readable without a bulk rewrite. All dropdowns warn instead of rejecting older values.
+Use acquisition source for People `source` (Lead source), and first channel for People `first_channel` (First contacted us on). WhatsApp, Instagram DM, phone and email are first channels, never a lead source. Interactions `channel` records the transport used to log the update. For a walk-in reported later by voice note, save `source=walk-in`, `first_channel=in person`, and `channel=chat voice note`. Keep confirmed original attribution on returning inquiries. For new intended-use writes use the lowercase approved values above; older `own use`, `rental`, `investment`, and `mix` remain readable without a bulk rewrite. All dropdowns warn instead of rejecting older values.
 
 ### Lead identity and duplicates
 
@@ -431,7 +435,7 @@ Leave People `notes` and Pipeline `notes` unprotected; they are for people. Stag
 1. Build the empty sheet as above, named `Sales desk sheet`.
 2. For OCN use `live-units-template.csv` as an unfilled worksheet only: exactly 41 lot placeholders. Do not import placeholder IDs as verified Units. Ask Freddie to replace every placeholder with its actual lot ID and confirm type, price and status. The confirmed overall inventory is 17 sold and 24 available, but no sold-lot mapping is supplied. Never assign those statuses to particular lots or default them to available. Ask Freddie for the mapping; inventory remains pending until it reads back. Confirm base prices Casita $299,000, Nativo $450,000, Ola $550,000 against his inventory before saving actual unit rows. Preserve existing size, size_unit and square_footage values. Set size_unit to m2 for a new live OCN row, and leave size, size_m2 and size_ft2 blank until Freddie supplies an area, then derive only its missing counterpart with 1 m2 = 10.7639 ft2; do not invent measurements, lot types, dates, holders or deposit dates. Prices for buyer suggestions come from verified Units only. The Dec 1 price increase stays a Review question until confirmed.
 3. Enter known partners in Partners, with `commission_terms` in the agreement's own words. Fill `commission_kind` and `commission_rate` only for an agreed sale-price percentage or fixed USD amount per unit; leave them blank otherwise.
-4. Use `live-settings.csv` as a setup preview: mode live, report_clock blank, operators Alix; Freddie; Jackson. Ask for each task owner's actual Google email and color before saving the roster; placeholder tokens are prompts, never live values. Confirm role assignments, reporting time zone and morning account before saving. Never copy the training clock or training people into live Settings. Leave the other tabs empty below the header row.
+4. Use `live-settings.csv` as a setup preview: mode live, report_clock blank, operators Alix; Freddie; Jackson. Ask for each task owner's actual Google email and color before saving the roster; placeholder tokens are prompts, never live values. Confirm role assignments, reporting time zone and morning account before saving. Preview operator_languages (Freddie es, Alix en), operator_time_zones (Freddie America/Mexico_City, Alix America/Los_Angeles), and ownership_exclusions (Andie); ask for Jackson's preferences rather than guessing. These are handoff proposals, not applied live Settings. The template says desk_owner Alix while the hub says Andie; resolve with the desk owner before trial, never silently change it. Never copy the training clock or training people into live Settings. Leave the other tabs empty below the header row.
 5. Share the sheet only through the shared folder. The developer's report access never includes the sheet.
 
 ## 8. Changing the layout
@@ -457,6 +461,10 @@ Say "rebuild the desk formulas" (the `desk-setup` skill, step 10), or by hand:
 ## Workflow revision migration (rules 2026-10-13)
 
 Append `workflow_json` after the existing Interactions columns and add its Schema row. Do not move columns, rewrite history or change Sheet access/protection. Preserve all existing formulas. Add missing Settings with safe defaults: `followup_alerts_enabled=no`, `followup_alert_recipient` blank until Alix is matched, `followup_alert_sender` blank until verified, `nurture_provider_verified=no`, `nurture_content_library=[]`. The library contains approved provider content-version references, no secrets. Do not enable either provider workflow from a training clock or a preview. Follow desk-workflows for its internal connection pilot and activation requirements.
+
+## Upgrading to 1.2.0: header renames
+
+Existing sheets keep their headers until the desk owner approves the rename on resume or upgrade; it never happens automatically. Preview both renames: People `source` to `Lead source`, and People `first_channel` to `First contacted us on`. Skip a rename when the sheet already uses another header the people chose. After yes, for each: change the row 1 header and that key's Schema `header` cell to the same text, then read both back. No data, format, validation or column moves. If either read-back differs, restore the old header in both places and leave the upgrade pending.
 
 ## Upgrading to 0.9.0
 

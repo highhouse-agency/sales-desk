@@ -135,18 +135,21 @@ function openBuyer(id,ready=false) {
   }
   history.sort((a,b)=>(Date.parse(a.at)||0)-(Date.parse(b.at)||0));
   const tours=journeyOf(id).tours.filter(t=>t.status==='booked');
-  showDetail(displayText(p.name),`<div class="profile-header"><div class="profile-meta">${p.lead_temperature?`<span class="temperature ${esc(['cold','warm','hot'].includes(p.lead_temperature)?p.lead_temperature:'neutral')}">${esc(temperatureLabel(p.lead_temperature))}</span>`:''}${salesStagePill(p.stage)}<span>${esc(displayText(p.owner||'Unassigned'))}</span></div><p class="next-step">${esc(displayText(nextText))}${isDate(nextDate)?`<br><time>${esc(fmtDay(nextDate))}</time>`:''}</p></div>
+  showDetail(displayText(p.name),`<div class="profile-header"><div class="profile-meta">${p.lead_temperature?`<span class="temperature ${esc(['cold','warm','hot'].includes(p.lead_temperature)?p.lead_temperature:'neutral')}">${esc(temperatureLabel(p.lead_temperature))}</span>`:''}${salesStagePill(p.stage)}<span>${esc(displayText(ownerLabel(p.owner)))}</span></div><p class="next-step">${esc(displayText(nextText))}${isDate(nextDate)?`<br><time>${esc(fmtDay(nextDate))}</time>`:''}</p></div>
+  ${contactLinks(p)}
   ${likelihoodLine(p)}
 
-  <details class="profile-section profile-details"><summary>Details</summary><section class="profile-section"><h3>Temperature</h3><p>Cold: Early interest</p><p>Warm: Engaged</p><p>Hot: Sales ready</p><p>Not a fit: Outside the offering</p></section>${p.stage_override&&p.stage_override_reason?`<p>${esc(displayText('Stage set by '+p.stage_override_reason.replace(/^(?:Stage set by|Set by)\s+/i,'')))}</p>`:''}<section class="profile-section"><h3>Profile</h3><dl>${[['Source',p.source],['Channel',p.first_channel],...(campaignForBuyer(id)?[['Campaign',campaignForBuyer(id)]]:[]),['Interest',p.interest_type],['Timing',p.purchase_timing],['Contact preference',p.preferred_channel]].map(([label,value])=>`<dt>${label}</dt><dd>${esc(displayText(value)||'Not recorded')}</dd>`).join('')}</dl></section><section class="profile-section"><h3>Tasks</h3>${p.tasks.map(t=>`<p>${esc(displayText(t.task))}<br><span class="note">${esc(displayText(t.owner||'Unassigned'))} / ${esc(t.due_date?fmtDay(t.due_date):'No date')}</span></p>`).join('')||'<p class="note">None open.</p>'}</section>
-  <section class="profile-section"><h3>Tours</h3>${tours.map(t=>`<p>${statusPill(tourStatusLabel(t),t.preparation?'tour_preparation':'tour_booked')} / ${esc(journeyTime(t.starts_at))} / ${esc(displayText(t.owner||'Unassigned'))}</p>`).join('')||'<p class="note">None booked.</p>'}</section>
+  <details class="profile-section profile-details"><summary>Details</summary><section class="profile-section"><h3>Temperature</h3><p>Cold: Early interest</p><p>Warm: Engaged</p><p>Hot: Sales ready</p><p>Not a fit: Outside the offering</p></section>${p.stage_override&&p.stage_override_reason?`<p>${esc(displayText('Stage set by '+p.stage_override_reason.replace(/^(?:Stage set by|Set by)\s+/i,'')))}</p>`:''}<section class="profile-section"><h3>Profile</h3><dl>${[['Lead source',p.source],['First contacted us on',p.first_channel],...(campaignForBuyer(id)?[['Campaign',campaignForBuyer(id)]]:[]),['Interest',p.interest_type],['Timing',p.purchase_timing],['Contact preference',p.preferred_channel]].map(([label,value])=>`<dt>${label}</dt><dd>${esc(displayText(value)||'Not recorded')}</dd>`).join('')}</dl></section><section class="profile-section"><h3>Tasks</h3>${p.tasks.map(t=>`<p>${esc(displayText(t.task))}<br><span class="note">${esc(displayText(ownerLabel(t.owner)))} / ${esc(t.due_date?fmtDay(t.due_date):'No date')}</span></p>`).join('')||'<p class="note">None open.</p>'}</section>
+  <section class="profile-section"><h3>Tours</h3>${tours.map(t=>`<p>${statusPill(tourStatusLabel(t),t.preparation?'tour_preparation':'tour_booked')} / ${esc(journeyTime(t.starts_at))} / ${esc(displayText(ownerLabel(t.owner)))}</p>`).join('')||'<p class="note">None booked.</p>'}</section>
   <section class="profile-section"><h3>Activity History</h3><ol class="timeline">${history.map(h=>`<li><time>${esc(h.at?fmtDay(h.at):'No date')}${h.by?' / '+esc(displayText(h.by)):''}</time>${h.status?`${esc(h.status.text)}<details><summary>Note</summary><p>${esc(h.text)}</p></details>`:esc(h.text)}</li>`).join('')||'<li>No activity.</li>'}</ol></section></details>`);
 }
+function earlierUnitLabel(unit){try{return currentInventory().legacy.some(u=>u.unit_id===unit.unit_id)?(D.settings.mode==='training'?'Earlier practice':'Earlier inventory'):'';}catch{return '';}}
 function openVilla(id) {
 
   const u=records('Units').find(u=>u.unit_id===id);if(!u)return;
   const property=records('Properties').find(p=>p.property_id===u.property_id);
-  showDetail('Villa '+id,`<p class="lede">${esc(unitDisplayStatus(u))}</p><dl>${[...(property?[['Property',property.name]]:[]),['Type',u.type||'Not recorded'],['Size',villaSize(u)],['Price',villaPrice(u)],['Held by',u.holder_person_id?personName(u.holder_person_id):'No buyer']].map(([k,v])=>`<dt>${k}</dt><dd>${esc(displayText(v))}</dd>`).join('')}</dl>`);
+  const earlier=earlierUnitLabel(u);
+  showDetail('Villa '+id,`${earlier?'<p class="note">'+esc(earlier)+'</p>':''}<p class="lede">${esc(unitDisplayStatus(u))}</p><dl>${[...(property?[['Property',property.name]]:[]),['Type',u.type||'Not recorded'],['Size',villaSize(u)],['Price',villaPrice(u)],['Held by',u.holder_person_id?personName(u.holder_person_id):'No buyer']].map(([k,v])=>`<dt>${k}</dt><dd>${esc(displayText(v))}</dd>`).join('')}</dl>`);
 }
 function campaignIdForBuyer(id) {
   const ids=[...new Set(DeskRules.effective(records('Interactions')).filter(i=>i.person_id===id&&i.campaign_id).map(i=>i.campaign_id))];
@@ -174,11 +177,11 @@ function pricingSignals(people){
 function renderRoleHome() {
   initializeHomeRole();
   $('who').hidden=leadershipView();
-  const people=Object.values(model().people),units=records('Units'),tasks=model().open;
+  const people=Object.values(model().people),tasks=model().open;let units=null;try{units=currentInventory().current;}catch{}
   const stat=(label,value)=>`<div class="stat"><strong>${value}</strong>${esc(label)}</div>`;
-  if(leadershipView()){$('role-home').innerHTML=`<h2>Overview</h2><div class="home-stats">${stat('Active buyers',people.filter(model().active).length)}${D.T.Units?stat('Held villas',units.filter(u=>unitStatus(u)==='held').length)+stat('Deposits',units.filter(u=>unitStatus(u)!=='investor held'&&DeskRules.date(u.deposit_date)).length):''}${stat('Claude’s questions',openQuestions().length)}${stat('Overdue tasks',tasks.filter(t=>t.due_date&&t.due_date<today()).length)}</div>${pricingSignals(people)}<h3>Stages</h3>${pipelineGroups(people).map(g=>`<p><button class="link" data-act="stage-filter" data-stage="${esc(g.s)}">${esc(stageLabel(g.s))}: ${g.list.length}</button></p>`).join('')}<h3>Temperature</h3>${['cold','warm','hot','not a fit'].map(t=>`<p>${temperatureLabel(t)}: ${people.filter(p=>p.lead_temperature===t).length}</p>`).join('')}<p>Unrated: ${people.filter(p=>!['cold','warm','hot','not a fit'].includes(p.lead_temperature)).length}</p><h3>Claude’s questions</h3>${openQuestions().map(q=>`<p>${esc(questionText(q))}</p>`).join('')||'<p class="note">No questions.</p>'}`;return;}
+  if(leadershipView()){$('role-home').innerHTML=`<h2>Overview</h2><div class="home-stats">${stat('Active buyers',people.filter(model().active).length)}${D.T.Units&&units?stat('Held villas',units.filter(u=>unitStatus(u)==='held').length)+stat('Deposits',units.filter(u=>unitStatus(u)!=='investor held'&&DeskRules.date(u.deposit_date)).length):''}${stat('Claude’s questions',openQuestions().length)}${stat('Overdue tasks',tasks.filter(t=>t.due_date&&t.due_date<today()).length)}</div>${pricingSignals(people)}<h3>Stages</h3>${pipelineGroups(people).map(g=>`<p><button class="link" data-act="stage-filter" data-stage="${esc(g.s)}">${esc(stageLabel(g.s))}: ${g.list.length}</button></p>`).join('')}<h3>Temperature</h3>${['cold','warm','hot','not a fit'].map(t=>`<p>${temperatureLabel(t)}: ${people.filter(p=>p.lead_temperature===t).length}</p>`).join('')}<p>Unrated: ${people.filter(p=>!['cold','warm','hot','not a fit'].includes(p.lead_temperature)).length}</p><h3>Claude’s questions</h3>${openQuestions().map(q=>`<p>${esc(questionText(q))}</p>`).join('')||'<p class="note">No questions.</p>'}`;return;}
   const tours=people.flatMap(p=>journeyOf(p.person_id).tours.filter(t=>t.status==='booked').map(t=>({p,t}))).filter(({t})=>homeRole==='alix'||/^Freddie\b/i.test(t.owner||''));
-  $('role-home').innerHTML=`<h2>${homeRole==='alix'?'Team':'Freddie’s day'}</h2>${homeRole==='alix'?`<div class="home-stats">${stat('Tasks',tasks.length)}${stat('Unassigned',noOwnerList().length)}${stat('Claude’s questions',openQuestions().length)}${D.T.Partners?stat('Partners',records('Partners').length):''}</div><div class="btns"><button class="chip" data-view="noowner">Unassigned</button><button class="chip" data-view="questions">Claude’s questions</button></div>${D.T.Partners?`<details><summary>Partners</summary><div id="partner-list">${partnerList()}</div></details>`:''}`:''}<h3>Tours</h3>${tours.map(({p,t})=>`<p><button class="link" data-act="buyer" data-person="${esc(p.person_id)}">${esc(p.name)}</button> / ${esc(journeyTime(t.starts_at))} / ${esc(t.owner||'Unassigned')}</p>`).join('')||'<p class="note">None booked.</p>'}${pricingSignals(people)}`;
+  $('role-home').innerHTML=`<h2>${homeRole==='alix'?'Team':'Freddie’s day'}</h2>${homeRole==='alix'?`<div class="home-stats">${stat('Tasks',tasks.length)}${stat('Needs owner',noOwnerList().length)}${stat('Claude’s questions',openQuestions().length)}${D.T.Partners?stat('Partners',records('Partners').length):''}</div><div class="btns"><button class="chip" data-view="noowner">Needs owner</button><button class="chip" data-view="questions">Claude’s questions</button></div>${D.T.Partners?`<details><summary>Partners</summary><div id="partner-list">${partnerList()}</div></details>`:''}`:''}<h3>Tours</h3>${tours.map(({p,t})=>`<p><button class="link" data-act="buyer" data-person="${esc(p.person_id)}">${esc(p.name)}</button> / ${esc(journeyTime(t.starts_at))} / ${esc(ownerLabel(t.owner))}</p>`).join('')||'<p class="note">None booked.</p>'}${pricingSignals(people)}`;
 }
 let searchRequest=0,searchTimer=null;
 function renderGlobalSearch(value,ready=false) {
@@ -193,7 +196,7 @@ function renderGlobalSearch(value,ready=false) {
   }
   const buyers=Object.values(model().people).filter(p=>searchMatches(q,p.name)),units=records('Units').filter(u=>searchMatches(q,u.unit_id,u.type,unitStatus(u),records('Properties').find(p=>p.property_id===u.property_id)?.name)),tasks=model().tasks.filter(t=>searchMatches(q,t.task,buyerOf(t),t.owner));
   const matches=[...buyers.map(p=>({kind:'buyer',record:p})),...units.map(u=>({kind:'unit',record:u})),...tasks.map(t=>({kind:'task',record:t}))];
-  box.innerHTML=`<h2>Search results</h2>${matches.slice(0,20).map(({kind,record:r})=>kind==='buyer'?`<p>Buyer / <button class="link" data-act="buyer" data-person="${esc(r.person_id)}">${esc(displayText(r.name))}</button>${r.lead_temperature?' / '+esc(temperatureLabel(r.lead_temperature)):''}</p>`:kind==='unit'?`<p>Villa / <button class="link" data-act="villa" data-unit="${esc(r.unit_id)}">${esc(displayText(r.unit_id))}</button> / ${esc(displayText(cap(unitStatus(r))))}</p>`:`<p>Task / ${r.person_id?`<button class="link" data-act="buyer" data-person="${esc(r.person_id)}">${esc(displayText(r.task))}</button>`:esc(displayText(r.task))} / ${esc(displayText(r.owner||'Unassigned'))}</p>`).join('')}${matches.length?'':'<p>No matches.</p>'}`;
+  box.innerHTML=`<h2>Search results</h2>${matches.slice(0,20).map(({kind,record:r})=>kind==='buyer'?`<p>Buyer / <button class="link" data-act="buyer" data-person="${esc(r.person_id)}">${esc(displayText(r.name))}</button>${r.lead_temperature?' / '+esc(temperatureLabel(r.lead_temperature)):''}</p>`:kind==='unit'?`<p>Villa / <button class="link" data-act="villa" data-unit="${esc(r.unit_id)}">${esc(displayText(r.unit_id))}</button> / ${esc(displayText(cap(unitStatus(r))))}${earlierUnitLabel(r)?' / '+esc(earlierUnitLabel(r)):''}</p>`:`<p>Task / ${r.person_id?`<button class="link" data-act="buyer" data-person="${esc(r.person_id)}">${esc(displayText(r.task))}</button>`:esc(displayText(r.task))} / ${esc(displayText(ownerLabel(r.owner)))}</p>`).join('')}${matches.length?'':'<p>No matches.</p>'}`;
 }
 // Source for the inline dashboard workflow UI. Run scripts/sync-dashboard.mjs after editing.
 const buyerView = {search:'', owner:'all', stage:'all', mode:'board', unit:'', temperature:'all', sort:'current',preset:''};
@@ -203,7 +206,7 @@ const lastWorkflow = (kind, person) => workflowRows(kind, person).at(-1) || {};
 function buyerFilterMatch(p,v=buyerView) {
  return p.name&&savedListMatches(p,v.preset)&&searchMatches(v.search,p.name)&&
   (v.temperature==='all'||buyerTemperature(p)===v.temperature)&&
-  (v.owner==='all'||(p.owner||'')===v.owner)&&
+  (v.owner==='all'||(v.owner===''?ownership(D.settings).needsOwner(p.owner):ownerLabel(p.owner)===v.owner))&&
   (v.stage==='all'||p.stage===v.stage||(v.stage==='needs a stage'&&!DeskRules.stages.includes(p.stage)));
 }
 function filteredBuyers() {return Object.values(model().people).filter(p=>buyerFilterMatch(p));}
@@ -212,7 +215,7 @@ function renderBuyerFilters() {
   renderSavedLists('pipeline');
   const owner=$('buyer-owner'), stage=$('buyer-stage');
   if (!owner || !stage) return;
-  owner.innerHTML=options([['all','Everyone'],['','Unassigned'],...roster().map(n=>[n,n])],buyerView.owner);
+  owner.innerHTML=options([['all','Everyone'],['','Needs owner'],...roster().map(n=>[n,n])],buyerView.owner);
   stage.innerHTML=options([['all','All stages'],...DeskRules.stages.map(n=>[n,stageLabel(n)]),['needs a stage','No stage']],buyerView.stage);
   if(!likelihoodAvailable())buyerView.sort='current';
   $('buyer-sort').innerHTML=options([['current','Current order'],...(likelihoodAvailable()?[['likelihood','Likelihood']]:[])],buyerView.sort);
@@ -236,7 +239,7 @@ const tabViews={marketing:{search:'',temperature:'all',nurture:'all',preset:''},
 const buyerTemperature=p=>['hot','warm','cold','not a fit'].includes(p.lead_temperature)?p.lead_temperature:'unrated';
 const temperatureRank=value=>({hot:0,warm:1,cold:2}[value]??3);
 const nurtureStatus=s=>s.status||'not enrolled';
-const savedLists=[['quiet','Going cold'],['toured','Toured, quiet'],['unassigned','Unassigned'],['stage','Needs a stage']];
+const savedLists=[['quiet','Going cold'],['toured','Toured, quiet'],['unassigned','Needs owner'],['stage','Needs a stage']];
 const savedListPrevious=new Map();
 let savedListMemo=null;
 function savedListFacts() {
@@ -254,7 +257,7 @@ function savedListFacts() {
 }
 function savedListMatches(p,preset) {
  if(!preset)return true;
- if(preset==='unassigned')return !p.owner?.trim();
+ if(preset==='unassigned')return ownership(D.settings).needsOwner(p.owner);
  if(preset==='stage')return !DeskRules.stages.includes(p.stage);
  const fact=savedListFacts().get(p.person_id);
  return !!fact?.quiet&&(preset==='quiet'?(STAGES.slice(0,STAGES.indexOf('reservation')).includes(p.stage)&&!['not a fit','not suitable'].includes(p.lead_temperature)&&(p.lead_temperature==='hot'||(likelihoodOf(p)?.percent??0)>=60)):preset==='toured'?['tour','unit selection'].includes(p.stage):false);
@@ -301,7 +304,7 @@ function renderMarketing() {
  const all=marketingRows(),v=tabViews.marketing,list=all.filter(x=>marketingMatch(x)),enrolled=all.some(({s})=>s.enrollment_id||s.status);
  tabFilter('m-temperature','Temperature',all.filter(x=>marketingMatch(x,'temperature')),x=>buyerTemperature(x.p),v.temperature,temperatureLabel,['hot','warm','cold']);
  tabFilter('m-nurture','Nurture',all.filter(x=>marketingMatch(x,'nurture')),x=>nurtureStatus(x.s),v.nurture,cap,['active','paused','pending','needs attention','opted out','not enrolled']);
- $('m-body').innerHTML=campaignOverview()+`<div class="list">${list.map(({p,s})=>`<div class="row"><div><button class="link" data-act="buyer" data-person="${esc(p.person_id)}">${esc(displayText(p.name))} <span class="temperature">${esc(temperatureLabel(buyerTemperature(p)))}</span></button>${enrolled?`<div class="why">${esc(s.track?nurtureTrackLabel(s.track):'No track')} / ${esc(cap(nurtureStatus(s)))} / ${esc(displayText(p.owner||'Unassigned'))}</div>`:''}</div></div>`).join('')||'<p>No buyers.</p>'}</div>`;
+ $('m-body').innerHTML=campaignOverview()+`<div class="list">${list.map(({p,s})=>`<div class="row"><div><button class="link" data-act="buyer" data-person="${esc(p.person_id)}">${esc(displayText(p.name))} <span class="temperature">${esc(temperatureLabel(buyerTemperature(p)))}</span></button>${enrolled?`<div class="why">${esc(s.track?nurtureTrackLabel(s.track):'No track')} / ${esc(cap(nurtureStatus(s)))} / ${esc(displayText(ownerLabel(p.owner)))}</div>`:''}</div></div>`).join('')||'<p>No buyers.</p>'}</div>`;
 }
 const journeyActionLabels = {qualification:'Readiness',handoff_offered:'Handoff offered',handoff_accepted:'Handoff accepted',tour_requested:'Tour requested',tour_booked:'Tour booked',tour_rescheduled:'Tour rescheduled',tour_preparation:'Prep done',tour_cancelled:'Cancelled',tour_no_show:'No-show',tour_completed:'Toured',tour_recap:'Recap done'};
 const readinessLabels={ready:'Tour ready','needs information':'Needs information','not ready':'Not ready','not a fit':'Not suitable'};
@@ -340,7 +343,7 @@ function filteredPartners() {
   return records('Partners').filter(partner=>partnerTemperature==='all'||(partner.lead_temperature||partner.temperature ? (partner.lead_temperature||partner.temperature)===partnerTemperature : Object.values(model().people).some(p=>p.referring_partner_id===partner.partner_id&&p.lead_temperature===partnerTemperature))).slice().sort((a,b)=>a.name.localeCompare(b.name));
 }
 function partnerList(){
-  return `<div class="btns">${['all','hot','warm','cold'].map(t=>`<button class="chip" data-act="partner-filter" data-temperature="${t}" aria-pressed="${partnerTemperature===t}">${cap(t)}</button>`).join('')}</div>${filteredPartners().map(p=>`<details><summary>${esc(displayText(p.name))}</summary>${Object.values(model().people).filter(b=>b.referring_partner_id===p.partner_id).map(b=>`<p><button class="link" data-act="buyer" data-person="${esc(b.person_id)}">${esc(displayText(b.name))}</button></p>`).join('')||'<p>No buyers.</p>'}</details>`).join('')||'<p>No partners.</p>'}`;
+  return `<div class="btns">${['all','hot','warm','cold'].map(t=>`<button class="chip" data-act="partner-filter" data-temperature="${t}" aria-pressed="${partnerTemperature===t}">${cap(t)}</button>`).join('')}</div>${filteredPartners().map(p=>`<details><summary>${esc(displayText(p.name))}</summary>${contactLinks(p)}${Object.values(model().people).filter(b=>b.referring_partner_id===p.partner_id).map(b=>`<p><button class="link" data-act="buyer" data-person="${esc(b.person_id)}">${esc(displayText(b.name))}</button></p>`).join('')||'<p>No buyers.</p>'}</details>`).join('')||'<p>No partners.</p>'}`;
 }
 function questionText(r){
  const person=questionPerson(r),name=person&&model().people[person]?.name;
@@ -375,7 +378,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const filter=tabControls[e.target.dataset?.tabFilter];if(filter){const [tab,key]=filter;tabViews[tab][key]=e.target.value;tabRenders[tab]();}
- if(e.target.id==='home-role'){homeRole=e.target.value;homeSelected=true;S.open=null;$('detail').close();renderAll();}
+ if(e.target.id==='home-role'){homeRole=e.target.value;homeSelected=true;who=homeRole==='freddie'?roster().find(n=>/^Freddie\b/i.test(n))||'all':homeRole==='jorge'?roster().find(n=>/^Jorge\b/i.test(n))||'all':'all';S.open=null;$('detail').close();renderAll();}
  const key={'buyer-sort':'sort','buyer-temperature':'temperature','buyer-owner':'owner','buyer-stage':'stage'}[e.target.id];
  if(key){buyerView[key]=e.target.value;renderPipeline();}
 });

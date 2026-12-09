@@ -22,3 +22,9 @@ The pure planner intentionally proposes the task. The activated writer must mate
 6. Training has sending off. Prove new/returning buyer, duplicate delivery, conflicting contact, crash after history, failed task/Calendar update and uncertain send against actual providers before enabling live delivery. Local mocks cannot certify the adapter.
 
 The existing Meta/Instagram Intake schema is not evidence of a website connection. The connected setup owner must append only needed website columns and Schema rows after inspecting the real payload. No migration is needed for the dashboard journey history, which reuses Interactions.workflow_json already installed in training.
+
+## Meta platform mapping
+
+For a Meta lead-form row (`source=meta_lead_form` or supplied Meta `lead_id`), use explicit `platform` or `ad_platform`: facebook/fb maps to Facebook ad, instagram/ig to Instagram ad, ignoring case and surrounding spaces. Retain those supplied fields only; never infer platform from a lead, Page, campaign or ad ID, form name or UTM tag. Missing, unsupported or conflicting platform leaves source blank with a visible Lead source missing gap. Never write Meta ad for a new buyer. Existing legacy Meta ad is readable and counted separately; no automatic rewrite. Correct only the specific buyer whose platform the operator states, using a normal correction preview and Save.
+
+The pure planner returns the proposed lead_source and first_channel for review, with no actions for Meta or Instagram DM imports. The website standing policy never authorizes these imports. `source=instagram_dm` sets first_channel to Instagram and leaves acquisition blank unless the operator separately states it in chat. Seeing an OCN post or following OCN means OCN Instagram account; clicking an Instagram ad means Instagram ad. Existing buyers keep confirmed acquisition; all imports follow desk-log matching, preview and Save.
