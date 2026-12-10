@@ -5,7 +5,9 @@ description: Manage buyer readiness, accepted sales handoffs, visit requests, bo
 
 # desk-workflows
 
-Rules version: 2026-12-08. If the desk skill shows a different version, say so and make no writes.
+Rules version: 2026-12-09. If the desk skill shows a different version, say so and make no writes.
+
+Client distribution: live use only. Before reads or writes, require the verified pinned/configured live sheet and live Settings. Missing mode, training mode, practice/fixture sources or known training destinations: stop and ask the desk owner to repair configuration. Never offer training setup, seed loading or a practice fallback. All existing identity, permission, preview/Save, source, privacy and publication checks still apply.
 
 Follow desk for access, identity, columns, one approved Save and Undo; desk-log owns matching, cards, source retention, intended use, add-only writing, optional combined missing-details tasks, overrides, read-back. Desk-tasks owns Tasks and Calendar. Questions/tasks follow desk's wording rule; data repairs follow desk-review's owner-only routing.
 
@@ -25,4 +27,4 @@ No provider purchase, default real enrollment, new Sheet access or autonomous bu
 
 Ask a missing lost/on-hold category under desk-log Before I save: Price, Timing, Financing, Location, Another property, Unresponsive, Other, stored as `price`, `timing`, `financing`, `location`, `chose another property`, `unresponsive`, `other` on the confirmed outcome, retaining detailed reason/strategy and workflow payload. If no category proposal/answer, preview Not recorded, leave category blank, use workflow Reason not provided, without automatic work. Any optional combined missing-details task follows desk-log: explicit choice, rebuilt confirmed task/owner/date preview, then Save; an ignored offer plus Save creates nothing. Reuse equivalent open work. Each later outcome needs its own reason. Corrections are add-only, linked to the original; `clear` removes a category.
 
-Overrides follow desk-log. Pass verified Settings `operators` to `DeskRules.setOverride(record,{metric,value,operator,reason,operators})`, `overrideAttribution`, `likelihoodOverride` and `DeskLikelihood.compute`; omitted roster uses compatibility Freddie/Alix, training explicitly passes Carmen/Bea. Scoring returns `percent`, computed/budget `reason`, `override`, exact saved `overrideReason` separately. `advanceOverrides` proposes clearing only the affected override on a logged event moving its computed value; preview removal. Save value/reason together, append decision history and read back.
+Overrides follow desk-log. Pass verified Settings `operators` to `DeskRules.setOverride(record,{metric,value,operator,reason,operators})`, `overrideAttribution`, `likelihoodOverride` and `DeskLikelihood.compute`; omitted roster uses compatibility Freddie/Alix. Scoring returns `percent`, computed/budget `reason`, `override`, exact saved `overrideReason` separately. `advanceOverrides` proposes clearing only the affected override on a logged event moving its computed value; preview removal. Save value/reason together, append decision history and read back.

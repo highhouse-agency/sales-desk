@@ -1,6 +1,8 @@
+const {assertClientMode,scanLive,CLIENT_ONLY}=require('./live-target.cjs');
 // Run immediately before updating an existing private page, using files read from it.
 const TRAINING_SHEET='1DocaVV3FnDcWIaE958shbgrsClCTZ-pNm_7j6GER4uo';
 function assertPublicationTarget({mode,sheet_id},existing,status) {
+ assertClientMode(mode);if(CLIENT_ONLY)scanLive({sheet_id});
  if(!['training','live'].includes(mode)||!sheet_id)throw Error('Publication needs verified mode and source sheet.');
  if(mode==='training'&&sheet_id!==TRAINING_SHEET)throw Error('Training publication must use the configured training sheet.');
  if(!existing||existing.mode!==mode||existing.sheet_id!==sheet_id||!existing.run_id||!Number.isFinite(Date.parse(existing.as_of)))throw Error('Existing page source is unavailable or does not match; owner repair required. Follow desk-tasks/SKILL.md#upgrade-a-saved-page or desk-report/SKILL.md#upgrade-a-saved-page.');
@@ -9,6 +11,7 @@ function assertPublicationTarget({mode,sheet_id},existing,status) {
  return true;
 }
 function sourceManifest({mode,sheet_id,run_id,as_of}){
+ assertClientMode(mode);if(CLIENT_ONLY)scanLive({sheet_id});
  if(!['training','live'].includes(mode)||typeof sheet_id!=='string'||! /^[A-Za-z0-9_-]+$/.test(sheet_id)||typeof run_id!=='string'||! /^[A-Za-z0-9_-]+$/.test(run_id)||typeof as_of!=='string'||!Number.isFinite(Date.parse(as_of)))throw Error('Source manifest needs verified source metadata.');
  return {mode,sheet_id,run_id,as_of};
 }

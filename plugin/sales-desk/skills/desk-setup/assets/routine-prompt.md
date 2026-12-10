@@ -1,6 +1,6 @@
 # Sales desk morning run
 
-Rules version: 2026-12-08
+Rules version: 2026-12-09
 
 For live setup, use the bundled `morning-run-live.md` beside this file with the verified pinned live sheet (canonical repo copy: `routines/morning-run-live.md`). Its live header controls page publication, delivery and dry runs.
 

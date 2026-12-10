@@ -1,6 +1,6 @@
 # Sales desk live morning run
 
-Rules version: 2026-12-08
+Rules version: 2026-12-09
 
 Use the current repo clone, or the installed plugin when no clone is available. Read the eight desk skills and the bundled desk-setup assets/routine-prompt.md (in the clone, plugin/sales-desk/skills/desk-setup/assets/routine-prompt.md). This live header wins over that body. Never substitute another desk or destination. Resolve each skill's scripts against its own directory. A rules mismatch stops all writes.
 

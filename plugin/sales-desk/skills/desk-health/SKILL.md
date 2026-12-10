@@ -5,7 +5,9 @@ description: Check sales desk connections when asked to check the desk or at the
 
 # desk-health
 
-Rules version: 2026-12-08. If desk differs, say so.
+Rules version: 2026-12-09. If desk differs, say so.
+
+Client distribution: live use only. Before reads or writes, require the verified pinned/configured live sheet and live Settings. Missing mode, training mode, practice/fixture sources or known training destinations: stop and ask the desk owner to repair configuration. Never offer training setup, seed loading or a practice fallback. All existing identity, permission, preview/Save, source, privacy and publication checks still apply.
 
 Follow desk first, including exact pinned-sheet/calendar restrictions and inaccessible-sheet stop message. Read only; never write, send email or change events/settings. Reply language follows desk's reply-language precedence.
 

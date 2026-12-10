@@ -1,17 +1,4 @@
-#!/usr/bin/env node
-// Sales desk report build.
-//
-//   node build.js --snapshot <file> --narrative <file> --previous <file|none> --out <dir>
-//                 [--buyers B003,B010] [--custom spend-vs-closings]
-//
-// With no arguments it runs the training build: the seed adapter supplies the
-// snapshot, fixtures/narrative-training.json supplies the narrative, there is no
-// previous report, and pages go to out/public/.
-//
-// Order: validate and compute -> validate narrative -> render every page -> privacy
-// guard on every embedded data set and page -> write. Any failure writes nothing.
-
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, realpathSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
@@ -134,6 +121,7 @@ export function applyNarrative(rd, narrative) {
 
 /** Render every page and run the privacy guard. Returns files to write; writes nothing. */
 export async function renderAll(rd) {
+  liveTarget.assertClientMode(rd?.meta?.mode);
   const files = [];
   const findings = [...scanData(rd, 'report-data.json')];
   for (const r of rd.reports) {
@@ -197,14 +185,15 @@ function arg(name, fallback) {
 
 async function main() {
   const snapPath = arg('snapshot', null);
-  const training = !snapPath;
+  if(liveTarget.CLIENT_ONLY&&!snapPath)throw new BuildError('Client builds require an explicit completed live sheet export.');
+  const training = false;
   const targetPath=arg('target',null),provenancePath=arg('provenance',null);
   const target=targetPath?JSON.parse(readFileSync(targetPath,'utf8')):undefined;
   const provenance=provenancePath?JSON.parse(readFileSync(provenancePath,'utf8')):undefined;
   if(target?.mode==='live')liveTarget.checkPaths([snapPath,targetPath,provenancePath,arg('narrative',null),arg('previous',null)]);
   if(training&&target?.mode==='live')throw new BuildError('Live builds require an explicit completed sheet export.');
-  const snapshot = training ? (await import('./adapters/seed.js')).seedSnapshot() : JSON.parse(readFileSync(snapPath, 'utf8'));
-  const narrArg = arg('narrative', training ? resolve(HERE, 'fixtures/narrative-training.json') : 'none');
+  const snapshot = JSON.parse(readFileSync(snapPath, 'utf8'));
+  const narrArg = arg('narrative', 'none');
   const narrative = narrArg === 'none' ? null : JSON.parse(readFileSync(narrArg, 'utf8'));
   const prevArg = arg('previous', 'none');
   const previous = prevArg && prevArg !== 'none' && existsSync(prevArg) ? JSON.parse(readFileSync(prevArg, 'utf8')) : null;
@@ -212,9 +201,8 @@ async function main() {
   const inputPaths=[snapPath,targetPath,provenancePath,narrArg,prevArg];
   const outDir = resolve(arg('out', resolve(HERE, 'out')));
   const list = (v) => (v ? v.split(',').map((s) => s.trim()).filter(Boolean) : []);
-  const buyers = list(arg('buyers', training ? 'B003' : ''));
-  const customs = list(arg('custom', training ? 'spend-vs-closings' : ''));
-  if (training) { mkdirSync(join(outDir, 'data'), { recursive: true }); writeFileSync(join(outDir, 'data', 'snapshot-training.json'), JSON.stringify(snapshot, null, 1)); }
+  const buyers = list(arg('buyers', ''));
+  const customs = list(arg('custom', ''));
   if (process.argv.includes('--compute-only')) {
     const rd = computeOnly({ snapshot, previous, outDir, buyers, customs, target, provenance, inputPaths });
     process.stdout.write(`Computed ${rd.reports.length} reports for ${rd.meta.run_id} (as of ${rd.meta.as_of}) into ${join(outDir, 'data', 'report-data.json')}\n`);
@@ -225,6 +213,6 @@ async function main() {
   for (const f of files) process.stdout.write(`  ${f.path}\n`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((e) => { process.stderr.write(`${e.message}\n`); process.exit(1); });
 }

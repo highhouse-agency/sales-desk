@@ -1,10 +1,11 @@
 // One-time owner chat authorization. This module validates state and writes nothing.
 const {TRAINING_SHEET,sourceManifest}=require('./publication-target.cjs');
-const {assertLiveTarget}=require('./live-target.cjs');
+const {assertLiveTarget,assertClientMode}=require('./live-target.cjs');
 const REPORT_FILES=['index.html','demand-and-ads.html','partner-network.html','unit-interest.html','owner-brief.html','status.json','source.json'];
 const {isDeepStrictEqual}=require('node:util');
 const key=value=>String(value||'').normalize('NFC').trim().toLowerCase();
 function authorizeBootstrap({context,actor,desk_owner,decision,proposal,current,verified_page,provenance,build,existing,existing_status,metadata_read}){
+ assertClientMode(proposal?.mode);
  if(context!=='owner-chat'||!actor?.authenticated||!desk_owner||key(actor.identity)!==key(desk_owner))throw Error('Only the authenticated desk owner can upgrade a saved page in chat.');
  if(decision!=='Save'||proposal?.refresh!==true)throw Error('Save must explicitly approve the fresh data refresh and first metadata.');
  if(!['dashboard','reports'].includes(proposal.kind)||!['training','live'].includes(proposal.mode)||!proposal.sheet_id)throw Error('Confirm page kind, mode and sheet.');

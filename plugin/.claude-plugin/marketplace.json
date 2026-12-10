@@ -1,0 +1,17 @@
+{
+  "name": "sales-desk-marketplace",
+  "owner": {
+    "name": "High House Agency"
+  },
+  "metadata": {
+    "description": "Client marketplace for highhouse-agency/sales-desk. Live use only."
+  },
+  "plugins": [
+    {
+      "name": "sales-desk",
+      "source": "./sales-desk",
+      "description": "The live sales desk.",
+      "version": "1.3.5"
+    }
+  ]
+}

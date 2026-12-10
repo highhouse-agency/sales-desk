@@ -6,7 +6,7 @@ Every desk column has a **key**, the fixed name the skills and the report code u
 
 ## 1. Spreadsheet settings
 
-1. Create the sheet in the shared `Sales desk` folder owned by the dedicated Google account. Name it `Sales desk sheet` (or `Sales desk sheet (training)` for the training copy).
+1. Create the sheet in the shared `Sales desk` folder owned by the dedicated Google account. Name it `Sales desk sheet`.
 2. File, Settings:
    - Locale: United States.
    - Time zone: the `reporting_timezone` setting. `TODAY()` in the age formula uses it.
@@ -213,61 +213,61 @@ One row per task: a follow-up someone owns, with a due date. Tasks are the desk'
 
 ### Settings
 
-Two columns, one row per setting. These rows replace the old project-instructions settings block. The desk owner changes filled values by hand except the explicitly requested, owner-reviewed training report_clock switch under desk-report references/report-clock.md. Other filled values are never overwritten; setup fills only blanks. Claude reads them at the start of every chat. A blank value means not configured.
+Two columns, one row per setting. These rows replace the old project-instructions settings block. The desk owner changes filled values by hand. Other filled values are never overwritten; setup fills only blanks. Claude reads them at the start of every chat. A blank value means not configured.
 
 | Col | Header | Format |
 |---|---|---|
 | A | `setting` | text |
 | B | `value` | text |
 
-| `setting` | What the value holds | Training value |
-|---|---|---|
-| `mode` | `training` or `live` | `training` |
-| `reporting_timezone` | IANA zone name. Every timestamp carries this zone's offset. | `America/Mexico_City` |
-| `report_clock` | Training: blank uses actual completed sheet-read time; valid nonblank offset ISO fixes a controlled cutoff. Invalid nonblank stops. Live stays blank. | `2026-10-02T23:59:59-06:00` (use `2026-10-02T08:00:00-06:00` for a report on the untouched seed) |
-| `operators` | People who log, separated by `;` | `Carmen; Bea` |
-| `desk_owner` | The operator who runs the desk: setup, the Settings and Schema tabs, and the morning task | `Bea` |
-| `sales_lead` | The operator who leads sales and confirms referrals, qualification, and lost buyers | `Carmen` |
-| `developer` | The developer who reads reports and decides referral disputes with the sales lead | `Rodrigo` |
-| `unit_status_reporter_name` | The developer's side: reports accepted holds, deposits, promesas, closings, releases | `Elena Mercado` |
-| `unit_status_reporter_email` | That person's address | `elena@patio-niebla.example` |
-| `shared_inbox` | The dedicated Google account's address | the training inbox address, or blank |
-| `drive_folder` | Link to the `Sales desk` folder | set by `desk-setup` |
-| `week_starts_on` | Day name, lowercase | `monday` |
-| `weekly_report_day` | Day name, lowercase | `friday` |
-| `morning_run_time` | `HH:MM` in the reporting time zone | `08:00` |
-| `buyer_stale_days` | Whole days | `7` |
-| `partner_active_days` | Whole days | `14` |
-| `partner_quiet_days` | Whole days | `30` |
-| `snapshot_stale_hours` | Report stale after this many hours | `36` |
-| `tracking_started_at` | ISO timestamp with offset | `2026-08-24T00:00:00-06:00` |
-| `report_artifact` | Link to the team's private report page in Claude. Blank until the desk owner publishes it. | blank |
-| `task_owners` | Everyone who can own a buyer or a task, separated by `;`. Each entry is `Name \| Google email \| calendar color`. The color is a Google Calendar event color name: Tomato, Flamingo, Tangerine, Banana, Sage, Basil, Peacock, Blueberry, Lavender, Grape, or Graphite. Task owners do not have to be operators. | `Carmen \| carmen@patio-niebla.example \| Basil; Bea \| bea@patio-niebla.example \| Peacock; Rodrigo \| rodrigo@patio-niebla.example \| Grape; Elena Mercado \| elena@patio-niebla.example \| Banana` |
-| `operator_languages` | Optional `Name \| es; Name \| en`. Validate names against `operators` with trimmed NFC/case-folding and use roster spelling; ignore unknown codes/unlisted names. Conflicting duplicates are unconfigured. Explicit conversation request wins, then saved preference, then latest-message fallback. Own-entry persistence requires preview, Save, fresh Settings preserving other entries, and read-back; others' entries are desk-owner only. Scheduled runs use English. | `Carmen \| es; Bea \| en` |
-| `operator_time_zones` | Optional `Name \| IANA zone; ...`, names validated against `operators`; validate IANA zones, conflicting duplicates are unknown. Conversation proposals use the authenticated operator's day; unknown zone or conflicting local-day wording needs one short question. Live and training chat use the same real operator-local message date, never a separate practice clock. Reports, Today, overdue and Calendar stay in `reporting_timezone`; tours keep appointment-local rules. | `Carmen \| America/Mexico_City; Bea \| America/Los_Angeles` |
-| `ownership_exclusions` | Optional semicolon-separated names, trimmed NFC/case-folded. May name someone outside the roster. Eligible buyer/task owners are `task_owners` minus exclusions, independent of `desk_owner`. Missing means no exclusions, never an inferred personal ban; valid roster entries keep working; only malformed entries need setup. Missing/entirely invalid roster or malformed exclusions needs setup, never an operator fallback. Legacy invalid owners show Needs owner without rewrite. Data repairs still route to desk owner. | `Rodrigo` |
+| `setting` | What the value holds |
+|---|---|
+| `mode` | Must be live. |
+| `reporting_timezone` | IANA zone name. Every timestamp carries this zone's offset. |
+| `report_clock` | Must be blank in live mode. |
+| `operators` | People who log, separated by `;` |
+| `desk_owner` | The operator who runs the desk: setup, the Settings and Schema tabs, and the morning task |
+| `sales_lead` | The operator who leads sales and confirms referrals, qualification, and lost buyers |
+| `developer` | The developer who reads reports and decides referral disputes with the sales lead |
+| `unit_status_reporter_name` | The developer's side: reports accepted holds, deposits, promesas, closings, releases |
+| `unit_status_reporter_email` | That person's address |
+| `shared_inbox` | The dedicated Google account's address |
+| `drive_folder` | Link to the `Sales desk` folder |
+| `week_starts_on` | Day name, lowercase |
+| `weekly_report_day` | Day name, lowercase |
+| `morning_run_time` | `HH:MM` in the reporting time zone |
+| `buyer_stale_days` | Whole days |
+| `partner_active_days` | Whole days |
+| `partner_quiet_days` | Whole days |
+| `snapshot_stale_hours` | Report stale after this many hours |
+| `tracking_started_at` | ISO timestamp with offset |
+| `report_artifact` | Link to the team's private report page in Claude. Blank until the desk owner publishes it. |
+| `task_owners` | Everyone who can own a buyer or a task, separated by `;`. Each entry is `Name \| Google email \| calendar color`. The color is a Google Calendar event color name: Tomato, Flamingo, Tangerine, Banana, Sage, Basil, Peacock, Blueberry, Lavender, Grape, or Graphite. Task owners do not have to be operators. |
+| `operator_languages` | Optional `Name \| es; Name \| en`. Validate names against `operators` with trimmed NFC/case-folding and use roster spelling; ignore unknown codes/unlisted names. Conflicting duplicates are unconfigured. Explicit conversation request wins, then saved preference, then latest-message fallback. Own-entry persistence requires preview, Save, fresh Settings preserving other entries, and read-back; others' entries are desk-owner only. Scheduled runs use English. |
+| `operator_time_zones` | Optional `Name \| IANA zone; ...`, names validated against `operators`; validate IANA zones, conflicting duplicates are unknown. Conversation proposals use the authenticated operator's day; unknown zone or conflicting local-day wording needs one short question. Live and training chat use the same real operator-local message date, never a separate practice clock. Reports, Today, overdue and Calendar stay in `reporting_timezone`; tours keep appointment-local rules. |
+| `ownership_exclusions` | Optional semicolon-separated names, trimmed NFC/case-folded. May name someone outside the roster. Eligible buyer/task owners are `task_owners` minus exclusions, independent of `desk_owner`. Missing means no exclusions, never an inferred personal ban; valid roster entries keep working; only malformed entries need setup. Missing/entirely invalid roster or malformed exclusions needs setup, never an operator fallback. Legacy invalid owners show Needs owner without rewrite. Data repairs still route to desk owner. |
 
-| `task_calendar` | The calendar ID of the shared task calendar (for example `OCN Sales`), from Google Calendar's settings for that calendar. Blank means tasks stay in the sheet and no events are made. | blank |
-| `dashboard_link` | Link to the team's live dashboard in Claude. Blank until the desk owner publishes it. | blank |
-| `meta_delivery_fields_verified` | `no` or `yes` | `no` |
-| `setup_status` | Written by `desk-setup`: the last completed setup step and when | set by `desk-setup` |
+| `task_calendar` | The calendar ID of the shared task calendar (for example `OCN Sales`), from Google Calendar's settings for that calendar. Blank means tasks stay in the sheet and no events are made. |
+| `dashboard_link` | Link to the team's live dashboard in Claude. Blank until the desk owner publishes it. |
+| `meta_delivery_fields_verified` | `no` or `yes` |
+| `setup_status` | Written by `desk-setup`: the last completed setup step and when |
 
-The partner thresholds, week start, report day, and stale hours above are the report bundle's labeled training fixture values, not live policy. Live values come from the sales lead and the desk owner. The training names (Carmen, Bea, Rodrigo) belong to the invented training world.
+All live thresholds and dates require confirmation from the sales lead and desk owner.
 
 ### Properties
 
 One row per property. Replaces the old properties table.
 
-| Col | Header | Format | Training value |
-|---|---|---|---|
-| A | `property_id` | text | `PN` |
-| B | `name` | text | `Patio Niebla` |
-| C | `sales_launch_date` | text, `YYYY-MM-DD` | `2026-08-24` |
-| D | `instagram_account` | text | `@pationiebla` (placeholder) |
-| E | `ad_account` | text | blank (placeholder) |
-| F | `website_form` | text | `https://patio-niebla.example` (placeholder) |
-| G | `total_units` | number | `50` |
-| H | `historical_sold_count` | number | `30` |
+| Col | Header | Format |
+|---|---|---|
+| A | `property_id` | text |
+| B | `name` | text |
+| C | `sales_launch_date` | text, `YYYY-MM-DD` |
+| D | `instagram_account` | text |
+| E | `ad_account` | text |
+| F | `website_form` | text |
+| G | `total_units` | number |
+| H | `historical_sold_count` | number |
 
 ### Intake (optional)
 
@@ -315,7 +315,7 @@ Data, Data validation, Add rule, Dropdown. Type the values exactly. Set "If the 
 | yes no | `yes`, `no` |
 | unit status | `available`, `held`, `investor held`, `reserved`, `promesa signed`, `sold` |
 | partner role | `participant`, `credited` |
-| logged by | each name in the `operators` setting (training: `Carmen`, `Bea`), then any other name in `task_owners` (they log only their own task updates), then `scheduled job`, `web form`, `Meta integration` (the last two only matter if direct capture is turned on) |
+| logged by | each name in the `operators` setting, then any other name in `task_owners` (they log only their own task updates), then `scheduled job`, `web form`, `Meta integration` (the last two only matter if direct capture is turned on) |
 | commission kind | `percent`, `fixed` |
 | size unit | `m2`, `sq ft` |
 | currency | `USD` |
@@ -324,7 +324,7 @@ Data, Data validation, Add rule, Dropdown. Type the values exactly. Set "If the 
 | lost reason | `price`, `timing`, `financing`, `location`, `chose another property`, `unresponsive`, `other` |
 | review status | `open`, `resolved` |
 | task status | `open`, `done`, `cancelled` |
-| task owner list | each name in the `task_owners` setting (training: `Carmen`, `Bea`, `Rodrigo`, `Elena Mercado`) |
+| task owner list | each name in the `task_owners` setting |
 | Intake source | `meta_lead_form`, `instagram_dm` |
 | Intake direction | `in`, `out` |
 
@@ -409,7 +409,7 @@ What the formulas do:
 ), "")))
 ```
 
-Line breaks inside the formulas are fine; Sheets accepts them when pasted. These formulas have not yet run in a live sheet; section 6 checks them against the training seed before anyone relies on them.
+Line breaks inside the formulas are fine; Sheets accepts them when pasted. Verify formula outputs against the unchanged existing live records before resuming writes.
 
 ## 5. Protection
 
@@ -419,16 +419,6 @@ Data, Protect sheets and ranges, with **Show a warning when editing this range**
 - After a layout change, `scripts/formulas.mjs` prints the ranges to protect instead.
 
 Leave People `notes` and Pipeline `notes` unprotected; they are for people. Stage and likelihood overrides require an authorized operator confirmation and a reason, preserved in add-only history. Setup does not backfill overrides.
-
-## 6. Training copy from the seed
-
-1. Build the empty sheet as above, named `Sales desk sheet (training)`, with the Schema tab filled from `assets/schema.csv` (headers equal to keys, so the seed CSV headers line up).
-2. For each CSV in `assets/seed/` (the same files as `training/seed/`), open the matching tab, then File, Import, Upload, **Replace current sheet**, separator Comma, and **uncheck** "Convert text to numbers, dates, and formulas."
-3. Re-apply the formats and validation if the import cleared them.
-4. Before adding formulas, copy `Pipeline!C:C`, `Pipeline!F:F`, and `Partners!E:E` into a scratch tab. These are the seed's precomputed values for October 2, 2026.
-5. Clear `Pipeline!C2:C`, `Pipeline!F2:F`, and `Partners!E2:E`, then paste the three formulas into C1, F1, and E1.
-6. Check: every `last_touch` and `last_partner_touch` value matches the scratch copy exactly (40 Pipeline rows, 50 Partners rows, with blanks where the seed is blank). `days_since_last_touch` matches only if today is October 2, 2026; on other days each value is larger by the same number of days. Then delete the scratch tab.
-7. Make a copy named `Clean seeded sheet` and do not touch it again. Training resets restore from it.
 
 ## 7. Live sheet
 

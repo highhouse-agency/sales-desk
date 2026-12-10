@@ -5,7 +5,9 @@ description: Turn sales desk input into confirmed saves. Use for voice notes, tr
 
 # desk-log
 
-Rules version: 2026-12-08. If `desk` shows a different version, say so and make no writes.
+Rules version: 2026-12-09. If `desk` shows a different version, say so and make no writes.
+
+Client distribution: live use only. Before reads or writes, require the verified pinned/configured live sheet and live Settings. Missing mode, training mode, practice/fixture sources or known training destinations: stop and ask the desk owner to repair configuration. Never offer training setup, seed loading or a practice fallback. All existing identity, permission, preview/Save, source, privacy and publication checks still apply.
 
 Follow `desk` first for sheet discovery, Settings, Properties, Schema, operator authority and conversation caching. Propose, confirm, append history, update current facts, read back, then report. Never claim success before verification.
 
@@ -24,7 +26,7 @@ Before any batch preview or confirmation, read [batch handling](../desk/referenc
 
 Use chat with bold header/labels, never a code block, table, boxed card, artifact or monospaced layout. Use the full preview for new buyers or three changed facts; smaller updates use one sentence plus questions/effects and Save. Label new/existing.
 
-The header is **New buyer: Daniel and Marisol Reyes**. Existing buyers use **Existing buyer: <name>**. In Spanish the header agrees with the buyer, never the default masculine: **Nueva compradora** for a woman (always when the operator says "nueva compradora"), **Nuevo comprador** for a man, **Nuevos compradores** for a couple or group, **Nuevo contacto** if unclear; existing is **Compradora/Comprador existente**. Every Spanish preview label is Spanish too: **Contacto**, **Cómo conoció OCN** (plural **Cómo conocieron**), **Primer contacto**, **Conversación**, **Perfil**, **Presupuesto**, **Opciones (sugerencia)**, **Próximo paso**, **Responsable**, **Le interesa** (plural **Les interesa**), **Falta**, **Antes de guardar**; dates as **lun 5 oct**; answer choices in Spanish too (Uso personal / Renta / Reventa / Una combinación / Otra opción). Never show lead IDs in any reply unless the operator explicitly asks for one. Still allocate, save and verify `lead_id` under Matching and first contact.
+The header is **New buyer: <confirmed buyer name>**. Existing buyers use **Existing buyer: <name>**. In Spanish the header agrees with the buyer, never the default masculine: **Nueva compradora** for a woman (always when the operator says "nueva compradora"), **Nuevo comprador** for a man, **Nuevos compradores** for a couple or group, **Nuevo contacto** if unclear; existing is **Compradora/Comprador existente**. Every Spanish preview label is Spanish too: **Contacto**, **Cómo conoció OCN** (plural **Cómo conocieron**), **Primer contacto**, **Conversación**, **Perfil**, **Presupuesto**, **Opciones (sugerencia)**, **Próximo paso**, **Responsable**, **Le interesa** (plural **Les interesa**), **Falta**, **Antes de guardar**; dates as **lun 5 oct**; answer choices in Spanish too (Uso personal / Renta / Reventa / Una combinación / Otra opción). Never show lead IDs in any reply unless the operator explicitly asks for one. Still allocate, save and verify `lead_id` under Matching and first contact.
 
 Use bold fact labels in this order: **Contact details**, **Lead source**, **First contact (date/channel)**, **Last communication**, **Client profile**, **Interested in**, **Budget**, **Matches**, **Next step**, **Lead owner**. Contact details always appears, using “not given yet” when missing; omit other empty facts. Put timing in Client profile. Lead source is acquisition source; First contact (date/channel) is how/date/logger. Last communication shows when it happened, omitted when First contact shows it; one-sentence previews name the date. Client profile combines supplied background and confirmed intended use. Interested in contains only buyer statements. Matches is always labelled “suggestion” and never saved as buyer interest. Budget shows parsed amount and currency. Quote only current Units prices. Next step states action, buyer, responsible person and date; a proposed booking says “on the calendar when you save”. Mark proposed values visibly. Lead owner shows the saved owner or supported proposed name, without a question mark. Additional approved effects, including override clearing, follow in plain sales language. Exclude connector details, ad IDs, budget flags and retention gaps from previews.
 
@@ -32,7 +34,7 @@ After facts, show one compact **Missing:** line in the reply language; full list
 
 Before previewing, read the [language and question tools](references/missing-details.md#language-and-question-tools) contract. Spanish uses **Antes de guardar**, **Falta:** and **¿Guardar, cambiar o cancelar?**; agree buyer labels and translate displayed tasks/options. Stored task text stays English; saved text is English under desk.
 
-Read the [missing-details guide](references/missing-details.md) for buyer cards, consent examples and mandatory reuse/folding rules.
+Read the [missing-details guide](references/missing-details.md) for buyer cards, consent and mandatory reuse/folding rules.
 
 ## Questions and follow-ups
 
