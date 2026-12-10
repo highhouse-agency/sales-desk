@@ -5,7 +5,9 @@ description: Clear the sales desk Review tab in conversation, one item at a time
 
 # desk-review
 
-Rules version: 2026-12-08. If the `desk` skill shows a different version, say so and make no writes.
+Rules version: 2026-12-09. If the `desk` skill shows a different version, say so and make no writes.
+
+Client distribution: live use only. Before reads or writes, require the verified pinned/configured live sheet and live Settings. Missing mode, training mode, practice/fixture sources or known training destinations: stop and ask the desk owner to repair configuration. Never offer training setup, seed loading or a practice fallback. All existing identity, permission, preview/Save, source, privacy and publication checks still apply.
 
 Follow desk for access/identity/columns/Save/Undo; desk-log for matching, fields/events, add-only writes, keys and read-back. This skill owns Review resolution. Repair choices below are desk-owner-only.
 

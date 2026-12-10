@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Private snapshot compiler. No connectors or publication tools.
 const fs=require('node:fs'),path=require('node:path');
+const {assertClientMode}=require('../../desk-report/scripts/lib/live-target.cjs');
 const {snapshot}=require('./snapshot.cjs');
 const {prune}=require('./display-data.cjs');
 const {callerZone,reportingZone,receiptLabel}=require('./dashboard-time.cjs');
@@ -23,6 +24,7 @@ function assertOfflineTemplate(html) {
  if(/@import\b|url\(\s*(?!["']?data:)/i.test(styles))throw Error('Own dashboard retained an external style dependency.');
 }
 function compileOwnTemplate(template,mode,{contacts='mask',asOfLabel='',viewer='',viewAs='',privateContacts=false}={}) {
+ assertClientMode(mode);
  let html=template;
  const patch=(pattern,replacement)=>{html=replaceOnce(html,pattern,replacement);};
  const replace=(start,end,body='')=>{

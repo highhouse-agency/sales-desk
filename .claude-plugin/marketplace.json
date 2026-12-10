@@ -1,17 +1,17 @@
 {
-  "name": "ocn-sales-desk",
+  "name": "sales-desk-marketplace",
   "owner": {
-    "name": "Andie Wilber"
+    "name": "High House Agency"
   },
   "metadata": {
-    "description": "Marketplace for the OCN sales desk plugin. In the Claude app, open Plugins, then Add, Add marketplace, Add from a repository. Enter highhouse-agency/sales-desk and leave Sync automatically on."
+    "description": "Client marketplace for highhouse-agency/sales-desk. Live use only."
   },
   "plugins": [
     {
       "name": "sales-desk",
       "source": "./plugin/sales-desk",
-      "description": "Keeps the OCN sales desk's records in a Google Sheet: logging, review, tasks and reports.",
-      "version": "1.3.4"
+      "description": "The live sales desk.",
+      "version": "1.3.5"
     }
   ]
 }

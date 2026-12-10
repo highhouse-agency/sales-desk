@@ -1,37 +1,10 @@
-# Buyer preview examples
-
-Follow desk-log's buyer card, two-question limit and operator-requested task consent rule. These invented examples do not authorize writes.
-
-Invented example, with confirmed date and current Units price:
-
-**New buyer: Daniel and Marisol Reyes**
-
-**Contact details:** not given yet
-**Lead source:** Walk-in
-**First contact (date/channel):** In person · Thu, Nov 19 · Freddie
-**Client profile:** From Denver · Vacation home
-**Interested in:** Ola villas
-**Budget:** $500 to 600k USD
-**Matches:** Ola MZ1-L03 $550k (suggestion)
-**Next step:** Proposed tour for Daniel and Marisol with Freddie, Sat, Nov 21, 10:00 am; on the calendar when you save
-**Lead owner:** Proposed Freddie
-
-**Missing:** phone or email
-
-**Before I save:**
-1. What's their phone or email?
-
-**Save, change or cancel?**
+# Buyer preview rules
 
 ## Ask, then Save
 
 Ask only the consequential missing facts needed now, usually one or two, never three by default. For one buyer, their name appears in the header once. For example, when the next step needs contact, ask “What's their phone or email?” Leave other gaps in the compact Missing line. Do not offer a collection task or automatically ask overflow profile questions after Save. Skipped answers stay blank.
 
-Only when the operator asks for a task, confirm its eligible owner and date if unknown, re-read open tasks and preview reuse before proposing new work. Neither logger nor desk owner is a fallback. With Bea and Mon, Dec 7 confirmed, rebuild the preview:
-
-Task: Get Tobias Lund's missing details: phone, intended use. Owner: Bea. Due: Mon, Dec 7.
-
-The request alone writes nothing; wait for Save. In Spanish, show “Obtener los datos de Tobias Lund: teléfono, uso previsto”, with Spanish questions and choices from desk-log. The saved task is English.
+Only when the operator asks for a task, confirm its eligible owner and date if unknown, re-read open tasks and preview reuse before proposing new work. Neither logger nor desk owner is a fallback. The request alone writes nothing; rebuild the preview with confirmed buyer, owner and date, then wait for Save. Stored task text is English.
 
 ## Blockers first
 
@@ -51,7 +24,7 @@ Spanish contact: “¿Cuál es su teléfono o correo?” Source: “¿Cómo cono
 
 ## Partner registration
 
-A conversation never establishes accepted partner terms. Follow [partner relationships](../desk/references/session-effects.md#partner-relationships): “regístralo/register him” about an identified agent who brings buyers explicitly requests a referral partner. Match Partners first, then preview a new Partners row with commission blank in the same Save as the conversation. Do not ask again whether they mean a partner or detour to “conversation only, not a partner yet”. A conversation alone without registration intent still creates no partner automatically. Registration never agrees commission; retain commission authority and competing-claim protections.
+A conversation never establishes accepted partner terms. Follow [partner relationships](../../desk/references/session-effects.md#partner-relationships): “regístralo/register him” about an identified agent who brings buyers explicitly requests a referral partner. Match Partners first, then preview a new Partners row with commission blank in the same Save as the conversation. Do not ask again whether they mean a partner or detour to “conversation only, not a partner yet”. A conversation alone without registration intent still creates no partner automatically. Registration never agrees commission; retain commission authority and competing-claim protections.
 
 ## Questions and consent
 

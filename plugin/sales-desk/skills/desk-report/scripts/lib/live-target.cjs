@@ -1,3 +1,6 @@
+// Set only by the reproducible client distribution builder. Workshop stays false.
+const CLIENT_ONLY=true;
+function assertClientMode(mode){if(CLIENT_ONLY&&mode!=='live')throw Error('Client distribution requires verified live mode; practice inputs are unavailable.');}
 // Publication boundary. Metrics and their input allowlist remain unchanged.
 const BLOCKED=['TV84ciqcmciqDvhbQifK2n','X4XP9o3xUzndAzoErpUpX4','PmUaLGPQWctyvEA7BKDMmb','DdCqvoqHdi3BerQfEKPc9p','HP7WmRh73d6W46Rt77jwX2','1DocaVV3FnDcWIaE958shbgrsClCTZ-pNm_7j6GER4uo'];
 const offsetTime=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(v)&&Number.isFinite(Date.parse(v));
@@ -14,6 +17,7 @@ function scanLive(value,key='') {
  }
 }
 function assertLiveTarget({mode,target,provenance,settingsMode=mode,content,paths=[]}) {
+ assertClientMode(mode);
  if(!['training','live'].includes(mode))throw Error('Build mode must be training or live.');
  const live=mode==='live'||target?.mode==='live';
  if(!live)return;
@@ -22,4 +26,4 @@ function assertLiveTarget({mode,target,provenance,settingsMode=mode,content,path
  if(provenance?.kind!=='sheet'||provenance.origin!=='google-sheets'||provenance.status!=='ok'||provenance.mode!=='live'||provenance.sheet_id!==target.sheet_id||!offsetTime(provenance.retrieved_at))throw Error('Live source receipt must match the configured live sheet.');
  scanLive(target);scanLive(provenance);scanLive(content);
 }
-module.exports={assertLiveTarget,checkPaths,scanLive,BLOCKED};
+module.exports={CLIENT_ONLY,assertClientMode,assertLiveTarget,checkPaths,scanLive,BLOCKED};
